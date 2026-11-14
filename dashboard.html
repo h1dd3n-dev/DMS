@@ -12,6 +12,14 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
     rel="stylesheet">
+
+  <!-- JSZip Library for Client-Side DOCX Forwarding File Parsing -->
+  <script src="js/jszip.min.js"></script>
+  <script>
+    if (typeof JSZip === 'undefined') {
+      document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"><\/script>');
+    }
+  </script>
   <!-- Security: Disable Right Click & Inspect / DevTools -->
   <script>
     (function () {
@@ -635,14 +643,14 @@
         <div id="kpiCardTotalDeeds"
           class="bg-gradient-to-br from-white to-slate-50/80 p-3 md:p-3.5 rounded-2xl border border-slate-200/90 shadow-sm hover:border-indigo-400 hover:shadow transition cursor-pointer group mobile-tap">
           <div class="flex items-center justify-between text-xs text-slate-500 font-semibold">
-            <span>মোট রেকর্ড</span>
+            <span>প্রাপ্ত দলিল (মোট)</span>
             <div class="w-7 h-7 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700 text-xs group-hover:scale-110 transition-transform">
               📑
             </div>
           </div>
           <div id="statITTotalDeeds" class="text-xl md:text-2xl font-bold text-slate-800 mt-1">0</div>
           <div class="text-[10px] text-slate-400 mt-0.5 font-medium flex items-center gap-1">
-            <span>সবগুলো দেখুন</span>
+            <span>অফিস ও বিতরণকৃত</span>
             <span>→</span>
           </div>
         </div>
@@ -650,13 +658,16 @@
         <div id="kpiCardPendingDeeds"
           class="bg-gradient-to-br from-amber-50/40 via-white to-white p-3 md:p-3.5 rounded-2xl border border-amber-200/80 shadow-sm hover:border-amber-400 hover:shadow transition cursor-pointer group mobile-tap">
           <div class="flex items-center justify-between text-xs text-amber-700 font-semibold">
-            <span>অপেক্ষমাণ</span>
+            <span>অপেক্ষমাণ দলিল</span>
             <div class="w-7 h-7 rounded-xl bg-amber-100/80 flex items-center justify-center text-xs group-hover:scale-110 transition-transform">
               <span class="h-2 w-2 rounded-full bg-amber-500 animate-pulse-dot"></span>
             </div>
           </div>
           <div id="statITPendingDeeds" class="text-xl md:text-2xl font-bold text-amber-600 mt-1">0</div>
-          <div class="text-[10px] text-amber-600/80 mt-0.5 font-medium">Pending ফিল্টার</div>
+          <div class="text-[10px] text-amber-600/80 mt-0.5 font-medium flex items-center gap-1">
+            <span>প্রেরিত দলিলে দেখুন</span>
+            <span>→</span>
+          </div>
         </div>
 
         <div id="kpiCardOfficeDeeds"
@@ -717,6 +728,13 @@
             <span>📑</span>
             <span>রেকর্ড তালিকা ও ট্র্যাকিং</span>
           </button>
+          <button id="tabITForwardingBtn"
+            class="px-3.5 py-2 text-xs md:text-sm font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap flex items-center gap-1.5 mobile-tap"
+            title="হেড অফিসে প্রেরিত ফরওয়ার্ডিং ডক ফাইল ও দলিল প্রাপ্তি ট্র্যাকিং">
+            <span>📄</span>
+            <span>প্রেরিত দলিল (Sent for Deed)</span>
+            <span id="tabITForwardingPendingBadge" class="hidden text-[10px] bg-amber-500 text-white font-bold px-1.5 py-0.2 rounded-full">0</span>
+          </button>
           <button id="tabITUsersBtn"
             class="px-3.5 py-2 text-xs md:text-sm font-semibold rounded-xl bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap flex items-center gap-1.5 mobile-tap">
             <span>👥</span>
@@ -746,6 +764,13 @@
 
           <!-- Secondary Action Pills -->
           <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar w-full sm:w-auto pb-0.5">
+            <button id="openDocxForwardingUploadBtn"
+              class="flex-shrink-0 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5 shadow-sm mobile-tap"
+              title="প্রেরিত দলিলের ডক (.docx) ফরওয়ার্ডিং ফাইল আপলোড করুন">
+              <span>📄</span>
+              <span>ডক ফাইল আপলোড</span>
+              <span class="text-[9px] bg-white/20 text-white px-1.5 py-0.5 rounded font-mono">Word</span>
+            </button>
             <button id="openBulkModalBtn"
               class="flex-shrink-0 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-semibold px-3 py-2 rounded-xl transition flex items-center gap-1 mobile-tap">
               <span>✨</span>
@@ -816,10 +841,10 @@
               <label class="block text-[11px] font-semibold text-slate-500 mb-1">স্ট্যাটাস নির্বাচন</label>
               <select id="itFilterStatus"
                 class="w-full px-3 py-1.5 border border-slate-200 rounded-lg text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-slate-700 focus:outline-none font-medium">
-                <option value="">সব স্ট্যাটাস</option>
-                <option value="Pending">Pending (অপেক্ষমাণ)</option>
-                <option value="Received at Office">Received at Office (অফিসে)</option>
-                <option value="Delivered">Delivered (বিতরণকৃত)</option>
+                <option value="">সকল প্রাপ্ত দলিল (অফিস ও বিতরণকৃত)</option>
+                <option value="Received at Office">Received at Office (অফিসে সংরক্ষিত)</option>
+                <option value="Delivered">Delivered (বিতরণ সম্পন্ন)</option>
+                <option value="Pending">Pending (অপেক্ষমাণ / আসেনি)</option>
               </select>
             </div>
             <div>
@@ -881,6 +906,185 @@
 
           <!-- Mobile Cards View (Screen < 768px) -->
           <div id="itDeedsMobileCards" class="block md:hidden divide-y divide-slate-200 p-2 space-y-2">
+            <div class="text-center p-8 text-slate-400">তথ্য লোড করা হচ্ছে...</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- IT Forwarding & Sent for Deed Section -->
+      <section id="itForwardingSection" class="hidden space-y-3">
+        <!-- Section Header Card -->
+        <div class="bg-white p-3.5 md:p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <h2 class="text-base md:text-lg font-bold text-slate-800 flex items-center gap-2">
+                  <span>📄</span>
+                  <span>প্রেরিত দলিল ট্র্যাকিং (Sent for Deed)</span>
+                </h2>
+                <span id="fwdTotalBadge" class="bg-blue-100 text-blue-800 text-xs font-bold px-2.5 py-0.5 rounded-full">০ টি পলিসি</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">
+                হেড অফিসে প্রেরিত ডক (.docx) ফরওয়ার্ডিং তালিকা, দলিল আগমন ট্র্যাকিং ও সরাসরি বিতরণ ব্যবস্থাপনা
+              </p>
+            </div>
+            <!-- Action Buttons -->
+            <div class="flex flex-wrap items-center gap-2">
+              <button id="fwdUploadBtn" type="button"
+                class="px-3.5 py-2 bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5 mobile-tap">
+                <span>📤</span>
+                <span>নতুন ডক ফাইল আপলোড</span>
+              </button>
+              <button id="fwdBatchMarkReceivedBtn" type="button"
+                class="px-3 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 mobile-tap"
+                title="নির্বাচিত দলিলগুলোকে অফিসে প্রাপ্ত হিসেবে মার্ক করুন">
+                <span>📥</span>
+                <span>দলিল এসেছে মার্ক</span>
+              </button>
+              <button id="fwdBatchDeliverBtn" type="button"
+                class="px-3 py-2 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-semibold rounded-xl transition flex items-center gap-1.5 mobile-tap"
+                title="নির্বাচিত দলিলগুলো একসাথে ডেলিভারি করুন">
+                <span>📦</span>
+                <span>বাল্ক ডেলিভারি</span>
+              </button>
+              <button id="fwdExportCsvBtn" type="button"
+                class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 text-xs font-semibold rounded-xl transition flex items-center gap-1 mobile-tap"
+                title="প্রেরিত দলিলের তালিকা CSV ফাইলে ডাউনলোড">
+                <span>📊 CSV</span>
+              </button>
+              <button id="fwdDeleteFileBtnHeader" type="button"
+                class="hidden px-3 py-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300 text-xs font-bold rounded-xl transition flex items-center gap-1.5 shadow-xs mobile-tap"
+                title="নির্বাচিত ফরওয়ার্ডিং ফাইল ও এর সকল এন্ট্রি ডাটাবেজ থেকে মুছে ফেলুন">
+                <span>🗑️</span>
+                <span>ফরওয়ার্ডিং মুছুন</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- KPI Metric Chips -->
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 pt-2 border-t border-slate-100">
+            <div id="kpiFwdTotal" class="p-2.5 bg-slate-50 rounded-xl border border-slate-200/80 cursor-pointer hover:bg-slate-100 transition mobile-tap">
+              <div class="text-[11px] font-semibold text-slate-500">মোট প্রেরিত</div>
+              <div id="statFwdTotal" class="text-lg font-bold text-slate-800 mt-0.5">0</div>
+            </div>
+            <div id="kpiFwdPending" class="p-2.5 bg-amber-50/70 rounded-xl border border-amber-200 cursor-pointer hover:bg-amber-100/70 transition mobile-tap">
+              <div class="text-[11px] font-semibold text-amber-700 flex items-center justify-between">
+                <span>দলিল আসেনি</span>
+                <span class="h-1.5 w-1.5 rounded-full bg-amber-500 animate-pulse-dot"></span>
+              </div>
+              <div id="statFwdPending" class="text-lg font-bold text-amber-600 mt-0.5">0</div>
+            </div>
+            <div id="kpiFwdReceived" class="p-2.5 bg-blue-50/70 rounded-xl border border-blue-200 cursor-pointer hover:bg-blue-100/70 transition mobile-tap">
+              <div class="text-[11px] font-semibold text-blue-700">অফিসে এসেছে</div>
+              <div id="statFwdReceived" class="text-lg font-bold text-blue-600 mt-0.5">0</div>
+            </div>
+            <div id="kpiFwdDelivered" class="p-2.5 bg-emerald-50/70 rounded-xl border border-emerald-200 cursor-pointer hover:bg-emerald-100/70 transition mobile-tap">
+              <div class="text-[11px] font-semibold text-emerald-700">বিতরণকৃত</div>
+              <div id="statFwdDelivered" class="text-lg font-bold text-emerald-600 mt-0.5">0</div>
+            </div>
+            <div id="kpiFwdDuplicates" class="p-2.5 bg-rose-50/70 rounded-xl border border-rose-200 cursor-pointer hover:bg-rose-100/70 transition mobile-tap col-span-2 sm:col-span-1">
+              <div class="text-[11px] font-semibold text-rose-700 flex items-center justify-between">
+                <span>ডুপ্লিকেট পলিসি</span>
+                <span class="text-[10px] text-rose-600 font-bold">⚠️ হাইলাইট</span>
+              </div>
+              <div id="statFwdDuplicates" class="text-lg font-bold text-rose-600 mt-0.5">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Filter & Search Toolbar -->
+        <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+            <!-- Search Input -->
+            <div class="sm:col-span-6 relative">
+              <span class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-slate-400 text-xs">🔍</span>
+              <input type="text" id="fwdSearchInput" placeholder="পলিসি নাম্বার, গ্রাহকের নাম বা ফাইল খুঁজুন..."
+                class="w-full pl-8 pr-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none transition">
+            </div>
+            <!-- File / Month Filter -->
+            <div class="sm:col-span-5 flex items-center gap-1.5">
+              <select id="fwdFileFilter"
+                class="w-full px-3 py-2 border border-slate-200 rounded-xl text-xs bg-slate-50 focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none font-medium">
+                <option value="">সকল ফরওয়ার্ডিং ফাইল</option>
+              </select>
+              <button id="fwdDeleteFileBtn" type="button"
+                class="hidden flex-shrink-0 px-3 py-2 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-xs transition flex items-center gap-1 mobile-tap whitespace-nowrap"
+                title="নির্বাচিত ফরওয়ার্ডিং ফাইল ও এর সকল রেকর্ড মুছে ফেলুন">
+                <span>🗑️</span>
+                <span>ফাইল মুছুন</span>
+              </button>
+            </div>
+            <!-- Reset Button -->
+            <div class="sm:col-span-1">
+              <button id="fwdResetFilterBtn" type="button"
+                class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 rounded-xl text-xs font-semibold transition mobile-tap">
+                রিসেট
+              </button>
+            </div>
+          </div>
+
+          <!-- Status Segmented Pills -->
+          <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pt-1 border-t border-slate-100">
+            <button type="button" data-fwd-status="" class="fwd-status-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white transition mobile-tap">
+              সবগুলো
+            </button>
+            <button type="button" data-fwd-status="Pending" class="fwd-status-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200 transition mobile-tap flex items-center gap-1">
+              <span>⏳</span><span>দলিল আসেনি</span><span id="fwdPillPendingCount" class="text-[10px] bg-amber-200 px-1.5 py-0.2 rounded-full font-bold">0</span>
+            </button>
+            <button type="button" data-fwd-status="Received at Office" class="fwd-status-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-blue-50 text-blue-800 hover:bg-blue-100 border border-blue-200 transition mobile-tap flex items-center gap-1">
+              <span>📥</span><span>দলিল এসেছে</span><span id="fwdPillReceivedCount" class="text-[10px] bg-blue-200 px-1.5 py-0.2 rounded-full font-bold">0</span>
+            </button>
+            <button type="button" data-fwd-status="Delivered" class="fwd-status-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200 transition mobile-tap flex items-center gap-1">
+              <span>✅</span><span>বিতরণকৃত</span><span id="fwdPillDeliveredCount" class="text-[10px] bg-emerald-200 px-1.5 py-0.2 rounded-full font-bold">0</span>
+            </button>
+            <button type="button" data-fwd-status="duplicate" class="fwd-status-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-800 hover:bg-rose-100 border border-rose-200 transition mobile-tap flex items-center gap-1">
+              <span>⚠️</span><span>ডুপ্লিকেট পলিসি</span><span id="fwdPillDuplicateCount" class="text-[10px] bg-rose-200 px-1.5 py-0.2 rounded-full font-bold">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Table & Mobile Cards Container -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+          <div class="px-4 py-2.5 border-b bg-slate-50/80 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-slate-800">ফরওয়ার্ডিং পলিসি তালিকা</span>
+              <span id="fwdResultCountBadge" class="bg-slate-200 text-slate-700 text-[11px] font-semibold px-2 py-0.5 rounded-full">0 টি রেকর্ড</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-[11px] text-amber-700 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 font-medium hidden sm:inline">
+                ⚠️ হাইলাইট সারি = ডুপ্লিকেট পলিসি
+              </span>
+            </div>
+          </div>
+
+          <!-- Desktop Table -->
+          <div class="hidden md:block overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-700">
+              <thead class="bg-slate-100 text-slate-800 font-bold border-b text-[11px]">
+                <tr>
+                  <th class="p-3 w-10 text-center">
+                    <input type="checkbox" id="fwdSelectAllCb" title="সবগুলো নির্বাচন করুন"
+                      class="rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer">
+                  </th>
+                  <th class="p-3 w-12 text-center">ক্রমিক</th>
+                  <th class="p-3">পলিসি নাম্বার</th>
+                  <th class="p-3">গ্রাহকের নাম</th>
+                  <th class="p-3">ফরওয়ার্ডিং তারিখ ও ফাইল</th>
+                  <th class="p-3">স্ট্যাটাস</th>
+                  <th class="p-3">ডেলিভারি বিবরণ</th>
+                  <th class="p-3 text-center">অ্যাকশন</th>
+                </tr>
+              </thead>
+              <tbody id="fwdTableBody" class="divide-y divide-slate-200">
+                <tr>
+                  <td colspan="8" class="text-center p-8 text-slate-400">তথ্য লোড করা হচ্ছে...</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Mobile Cards View -->
+          <div id="fwdMobileCards" class="block md:hidden divide-y divide-slate-200 p-2 space-y-2">
             <div class="text-center p-8 text-slate-400">তথ্য লোড করা হচ্ছে...</div>
           </div>
         </div>
@@ -1525,6 +1729,10 @@
           class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200">
           <span>📋 JSON কোড পেস্ট</span>
         </button>
+        <button id="bulkTabDocxBtn"
+          class="px-3.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-100 text-slate-600 hover:bg-slate-200 flex items-center gap-1.5">
+          <span>📄 ডক ফরওয়ার্ডিং (.docx)</span>
+        </button>
       </div>
 
       <!-- OCR Panel -->
@@ -1649,6 +1857,135 @@
             class="px-5 py-2 text-xs bg-emerald-700 hover:bg-emerald-800 text-white font-semibold rounded-lg shadow">
             কনফার্ম ও ডাটাবেজে সেভ করুন
           </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Doc Forwarding File (.docx) Uploader -->
+  <div id="docForwardingUploadModal" class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl w-full max-w-4xl p-6 shadow-2xl space-y-4 max-h-[92vh] flex flex-col">
+      <!-- Modal Header -->
+      <div class="flex justify-between items-center border-b pb-3">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span>📄</span>
+            <span>প্রেরিত দলিল ডক ফাইল (.docx) আপলোড</span>
+          </h3>
+          <p class="text-xs text-slate-500">
+            ফরওয়ার্ডিং লেটার থেকে নাম, পলিসি নাম্বার ও তারিখ সরাসরি এক্সট্রাক্ট করে ডাটাবেজে সংরক্ষণ করুন
+          </p>
+        </div>
+        <button id="closeDocForwardingUploadModal" class="text-slate-400 hover:text-slate-600 text-2xl font-bold">&times;</button>
+      </div>
+
+      <!-- Dropzone & File Selector -->
+      <div id="fwdUploadSelectArea" class="space-y-3">
+        <div id="fwdDropZone"
+          class="border-2 border-dashed border-indigo-200 bg-indigo-50/40 hover:bg-indigo-50/80 rounded-2xl p-6 text-center space-y-3 transition cursor-pointer">
+          <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center mx-auto text-xl font-bold">
+            📄
+          </div>
+          <div>
+            <p class="text-sm font-bold text-slate-800">ফরওয়ার্ডিং ডক ফাইল ড্র্যাগ & ড্রপ করুন অথবা সিলেক্ট করুন</p>
+            <p class="text-xs text-slate-500 mt-0.5">একবারে এক বা একাধিক .docx ফাইল নির্বাচন করতে পারেন (যেমন: 'sent for deed Sample' ফোল্ডারের ফাইল)</p>
+          </div>
+          <input type="file" id="fwdDocFileInput" accept=".docx,.doc" multiple class="hidden">
+          <div class="flex justify-center gap-2 pt-1">
+            <button type="button" id="fwdSelectFileBtn"
+              class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold rounded-xl shadow transition flex items-center gap-1.5">
+              <span>📁 ডক ফাইল (.docx) নির্বাচন করুন</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Extraction Progress Spinner -->
+      <div id="fwdParsingSpinner" class="hidden py-8 text-center space-y-2">
+        <div class="w-8 h-8 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+        <p class="text-xs font-semibold text-slate-600">ডক ফাইল থেকে তথ্য এক্সট্রাক্ট ও বিশ্লেষণ করা হচ্ছে...</p>
+      </div>
+
+      <!-- Preview Area (Shown after parsing) -->
+      <div id="fwdPreviewContainer" class="hidden flex-1 overflow-hidden flex flex-col space-y-3">
+        <!-- Summary & Duplicate Alert Banner -->
+        <div id="fwdDuplicateBanner" class="hidden p-3 bg-rose-50 border border-rose-300 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-rose-900">
+          <div class="flex items-center gap-2">
+            <span class="text-base">⚠️</span>
+            <div>
+              <span class="font-bold" id="fwdDupAlertTitle">ডুপ্লিকেট পলিসি নাম্বার শনাক্ত হয়েছে!</span>
+              <span class="text-rose-700 text-[11px] block" id="fwdDupAlertSubtitle">একই পলিসি একাধিকবার বা ডাটাবেজে আগে থেকেই উপস্থিত রয়েছে। এগুলো নিচে হাইলাইট করা হয়েছে।</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-shrink-0">
+            <button type="button" id="fwdFilterPreviewDupBtn"
+              class="text-xs bg-rose-200 hover:bg-rose-300 text-rose-900 font-bold px-2.5 py-1.5 rounded-lg border border-rose-300 transition">
+              শুধুমাত্র ডুপ্লিকেট দেখুন
+            </button>
+          </div>
+        </div>
+
+        <!-- Ingestion Settings Form -->
+        <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">ফরওয়ার্ডিং তারিখ (ডকুমেন্ট থেকে প্রাপ্ত)</label>
+            <input type="date" id="fwdExtractedDateInput" class="w-full p-1.5 border border-slate-300 rounded-lg text-xs bg-white font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">ফরওয়ার্ডিং রেফারেন্স / নোট</label>
+            <input type="text" id="fwdExtractedRefInput" placeholder="Sent for Deed" class="w-full p-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-600 mb-1">প্রাথমিক স্ট্যাটাস</label>
+            <select id="fwdExtractedStatusSelect" class="w-full p-1.5 border border-slate-300 rounded-lg text-xs bg-white font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+              <option value="Pending" selected>⏳ দলিল আসেনি (Pending - দলিল এখনও হেড অফিস থেকে আসেনি)</option>
+              <option value="Received at Office">📥 দলিল অফিসে এসেছে (Received at Office)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Preview Count Badge & Re-pick -->
+        <div class="flex items-center justify-between bg-indigo-50 px-3 py-2 rounded-lg border border-indigo-200 text-xs">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-bold text-indigo-900" id="fwdPreviewCountBadge">মোট ০ টি রেকর্ড শনাক্ত হয়েছে</span>
+            <span id="fwdPreviewRecvCountBadge" class="hidden text-[11px] bg-blue-100 text-blue-800 border border-blue-300 font-bold px-2 py-0.5 rounded-full">০ টি অফিসে এসেছে</span>
+            <span id="fwdPreviewDelivCountBadge" class="hidden text-[11px] bg-emerald-100 text-emerald-800 border border-emerald-300 font-bold px-2 py-0.5 rounded-full">০ টি ইতিমধ্যে বিতরণকৃত</span>
+            <span id="fwdPreviewDupCountBadge" class="hidden text-[11px] bg-rose-100 text-rose-800 border border-rose-300 font-bold px-2 py-0.5 rounded-full">০ টি ডুপ্লিকেট</span>
+          </div>
+          <button id="fwdRepickFilesBtn" type="button" class="text-xs text-indigo-700 hover:text-indigo-900 font-semibold underline">
+            অন্য ফাইল আপলোড করুন
+          </button>
+        </div>
+
+        <!-- Preview Table -->
+        <div class="border border-slate-200 rounded-xl overflow-y-auto flex-1 max-h-[300px]">
+          <table class="w-full text-left text-xs text-slate-700">
+            <thead class="bg-slate-100 font-bold sticky top-0 border-b text-[11px]">
+              <tr>
+                <th class="p-2.5 w-12 text-center">ক্রমিক</th>
+                <th class="p-2.5">পলিসি নাম্বার</th>
+                <th class="p-2.5">গ্রাহকের নাম</th>
+                <th class="p-2.5">তারিখ</th>
+                <th class="p-2.5">বর্তমান অবস্থা / উৎস</th>
+                <th class="p-2.5 text-center w-16">বাদ দিন</th>
+              </tr>
+            </thead>
+            <tbody id="fwdPreviewTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+
+        <!-- Footer Buttons -->
+        <div class="flex items-center justify-between pt-2 border-t border-slate-200">
+          <span class="text-[11px] text-slate-500">কনফার্ম করলে রেকর্ডগুলো ডাটাবেজে যুক্ত হবে এবং স্ট্যাটাস ট্র্যাক করা যাবে।</span>
+          <div class="flex gap-2">
+            <button id="fwdCancelModalBtn" type="button" class="px-4 py-2 text-xs bg-slate-200 hover:bg-slate-300 text-slate-700 font-semibold rounded-lg transition">
+              বাতিল
+            </button>
+            <button id="fwdConfirmSaveBtn" type="button"
+              class="px-5 py-2 text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg shadow transition flex items-center gap-1.5">
+              <span>💾 ডাটাবেজে সংরক্ষণ করুন</span>
+            </button>
+          </div>
         </div>
       </div>
     </div>
@@ -1895,7 +2232,7 @@
             <label class="block text-xs font-semibold text-slate-700">Google Gemini API Key <span class="text-rose-500">*</span></label>
             <button type="button" id="toggleGeminiKeyVisibility" class="text-[11px] text-indigo-600 hover:text-indigo-800 font-medium">👁️ দেখুন</button>
           </div>
-          <input type="password" id="geminiApiKeyInput" placeholder="AQ.Ab8... অথবা AIzaSy..." required
+          <input type="password" id="geminiApiKeyInput" placeholder="AIzaSy... আপনার Gemini API Key" required
             class="w-full px-3 py-2 border rounded-xl text-xs font-mono focus:ring-2 focus:ring-indigo-500 focus:outline-none">
           <div class="flex justify-between items-center mt-1">
             <span class="text-[10px] text-slate-400">Google AI Studio থেকে প্রাপ্ত কী দিন</span>
@@ -2694,6 +3031,11 @@
       <span class="text-base">📑</span>
       <span>রেকর্ডস</span>
     </button>
+    <button id="mobileNavForwarding" type="button"
+      class="flex flex-col items-center justify-center py-1 px-2.5 text-slate-400 hover:text-white text-[11px] font-medium transition mobile-tap">
+      <span class="text-base">📄</span>
+      <span>প্রেরিত</span>
+    </button>
     <button id="mobileNavUsers" type="button"
       class="flex flex-col items-center justify-center py-1 px-3 text-slate-400 hover:text-white text-[11px] font-medium transition mobile-tap">
       <span class="text-base">👥</span>
@@ -2885,7 +3227,7 @@
        INLINED GEMINI AI OCR UTILITIES & INDIVIDUAL USER KEY SYNC
        ============================================================ */
     const GEMINI_API_KEY_STORAGE = 'dms_gemini_api_key';
-    const DEFAULT_GEMINI_KEY = 'AQ.Ab8RN6L4Uh8x_QcjpsdD6jzTsXv1vit-OIUaE_K72BgFD8xEjw';
+    const DEFAULT_GEMINI_KEY = '';
 
     function getUserGeminiStorageKey() {
       return (currentUser && currentUser.uid) ? `dms_gemini_api_key_${currentUser.uid}` : GEMINI_API_KEY_STORAGE;
@@ -3120,32 +3462,74 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
     onAuthStateChanged(auth, async (user) => {
       if (!user) { window.location.href = 'index.html'; return; }
       try {
-        let userDoc = await getDoc(doc(db, 'users', user.uid));
-        if (!userDoc.exists()) {
+        let userDoc = null;
+        let userData = null;
+
+        try {
+          userDoc = await getDoc(doc(db, 'users', user.uid));
+        } catch (fetchErr) {
+          console.warn("Direct UID getDoc failed:", fetchErr);
+        }
+
+        if (userDoc && userDoc.exists()) {
+          userData = userDoc.data();
+        } else {
           console.warn("User doc not found by UID, querying by email...");
-          const q = query(collection(db, 'users'), where('email', '==', user.email));
-          const snap = await getDocs(q);
-          if (!snap.empty) {
-            const data = snap.docs[0].data();
-            await setDoc(doc(db, 'users', user.uid), { ...data, uid: user.uid }, { merge: true });
-            userDoc = await getDoc(doc(db, 'users', user.uid));
-          } else {
-            console.log("No profile in Firestore. Initializing Super Admin profile for root user...");
-            await setDoc(doc(db, 'users', user.uid), {
+          try {
+            const q = query(collection(db, 'users'), where('email', '==', user.email));
+            const snap = await getDocs(q);
+            if (!snap.empty) {
+              userData = snap.docs[0].data();
+              try {
+                await setDoc(doc(db, 'users', user.uid), { ...userData, uid: user.uid }, { merge: true });
+              } catch (writeErr) {
+                console.warn("Auto-sync doc write failed (permission or offline):", writeErr);
+              }
+            } else {
+              console.log("No profile in Firestore. Initializing Super Admin profile for root user...");
+              const initialData = {
+                uid: user.uid,
+                email: user.email,
+                role: 'super_admin',
+                officeCode: 'Central',
+                createdAt: serverTimestamp()
+              };
+              try {
+                await setDoc(doc(db, 'users', user.uid), initialData);
+                userData = initialData;
+              } catch (initErr) {
+                console.warn("Failed to create root profile in Firestore:", initErr);
+                userData = initialData;
+              }
+            }
+          } catch (queryErr) {
+            console.warn("Query by email failed:", queryErr);
+            userData = {
               uid: user.uid,
               email: user.email,
               role: 'super_admin',
-              officeCode: 'Central',
-              createdAt: serverTimestamp()
-            });
-            userDoc = await getDoc(doc(db, 'users', user.uid));
+              officeCode: 'Central'
+            };
           }
         }
-        currentUser = { uid: user.uid, email: user.email, ...userDoc.data() };
+
+        currentUser = { uid: user.uid, email: user.email, ...(userData || { role: 'super_admin', officeCode: 'Central' }) };
         setupDashboardByRole(currentUser);
       } catch (err) {
         console.error("Dashboard init error:", err);
-        showToast("সেশন লোড করতে সমস্যা: " + err.message, "error", 4000);
+        // Fallback emergency load so user is not stuck on a blank screen
+        currentUser = {
+          uid: user.uid,
+          email: user.email,
+          role: 'super_admin',
+          officeCode: 'Central'
+        };
+        try {
+          setupDashboardByRole(currentUser);
+        } catch (setupErr) {
+          console.error("Emergency setup failed:", setupErr);
+        }
+        showToast("সেশন লোড করতে সমস্যা: " + err.message, "error", 6000);
       }
     });
 
@@ -3856,6 +4240,9 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
       const tabUsersBtn = document.getElementById('tabITUsersBtn');
       const tabCouriersBtn = document.getElementById('tabITCouriersBtn');
       const tabAuditBtn = document.getElementById('tabITAuditBtn');
+      const tabForwardingBtn = document.getElementById('tabITForwardingBtn');
+      const forwardingSection = document.getElementById('itForwardingSection');
+      const mNavForwarding = document.getElementById('mobileNavForwarding');
 
       const deedsSection = document.getElementById('itDeedsSection');
       const usersSection = document.getElementById('itUsersSection');
@@ -3877,9 +4264,11 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
         usersSection.classList.add('hidden');
         couriersSection.classList.add('hidden');
         if (auditSection) auditSection.classList.add('hidden');
+        if (forwardingSection) forwardingSection.classList.add('hidden');
 
         // Reset desktop tab styles
         tabDeedsBtn.className = TAB_INACTIVE;
+        if (tabForwardingBtn) tabForwardingBtn.className = TAB_INACTIVE;
         tabUsersBtn.className = TAB_INACTIVE;
         tabCouriersBtn.className = TAB_INACTIVE;
         if (tabAuditBtn) tabAuditBtn.className = TAB_INACTIVE;
@@ -3887,12 +4276,13 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
         // Reset mobile nav styles
         const mReset = (el) => { if (el) { el.className = "flex flex-col items-center justify-center py-1 px-3 text-slate-400 hover:text-white text-[11px] font-medium transition mobile-tap"; } };
         const mActive = (el) => { if (el) { el.className = "flex flex-col items-center justify-center py-1 px-3 text-indigo-400 font-bold text-[11px] transition mobile-tap"; } };
-        mReset(mNavDeeds); mReset(mNavUsers); mReset(mNavCouriers); mReset(mNavAudit);
+        mReset(mNavDeeds); mReset(mNavForwarding); mReset(mNavUsers); mReset(mNavCouriers); mReset(mNavAudit);
 
         if (activeTab === 'deeds') {
           deedsSection.classList.remove('hidden');
           tabDeedsBtn.className = TAB_ACTIVE;
           mActive(mNavDeeds);
+          applyITDeedFilters();
         } else if (activeTab === 'users') {
           usersSection.classList.remove('hidden');
           tabUsersBtn.className = TAB_ACTIVE;
@@ -3901,6 +4291,11 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
           couriersSection.classList.remove('hidden');
           tabCouriersBtn.className = TAB_ACTIVE;
           mActive(mNavCouriers);
+        } else if (activeTab === 'forwarding') {
+          if (forwardingSection) forwardingSection.classList.remove('hidden');
+          if (tabForwardingBtn) tabForwardingBtn.className = TAB_ACTIVE;
+          if (mNavForwarding) mActive(mNavForwarding);
+          if (window.renderForwardingModule) window.renderForwardingModule();
         } else if (activeTab === 'audit') {
           if (auditSection) auditSection.classList.remove('hidden');
           if (tabAuditBtn) tabAuditBtn.className = TAB_ACTIVE;
@@ -3912,8 +4307,10 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
       tabUsersBtn.onclick = () => switchITTab('users');
       tabCouriersBtn.onclick = () => switchITTab('couriers');
       if (tabAuditBtn) tabAuditBtn.onclick = () => switchITTab('audit');
+      if (tabForwardingBtn) tabForwardingBtn.onclick = () => switchITTab('forwarding');
 
       if (mNavDeeds) mNavDeeds.onclick = () => { switchITTab('deeds'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+      if (mNavForwarding) mNavForwarding.onclick = () => { switchITTab('forwarding'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
       if (mNavUsers) mNavUsers.onclick = () => { switchITTab('users'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
       if (mNavCouriers) mNavCouriers.onclick = () => { switchITTab('couriers'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
       if (mNavAudit) mNavAudit.onclick = () => { switchITTab('audit'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
@@ -3935,9 +4332,8 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
       }
       if (kpiPending) {
         kpiPending.onclick = () => {
-          switchITTab('deeds');
-          document.getElementById('itFilterStatus').value = 'Pending';
-          applyITDeedFilters();
+          switchITTab('forwarding');
+          if (window.setFwdStatus) window.setFwdStatus('Pending');
         };
       }
       if (kpiOffice) {
@@ -3976,12 +4372,9 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
         const myOffice = (currentUser?.officeCode || '').trim().toLowerCase();
         const isAdmin = currentUser.role === 'super_admin';
 
-        // For IT Officers: count only their own branch's deeds
+        // User Isolation: Each user only sees and counts their own uploaded deeds (Super Admin sees all)
         const deedsToCount = isAdmin ? itAllDeeds : itAllDeeds.filter(d => {
-          const bName = (d.branchName || '').trim().toLowerCase();
-          const matchesOffice = myOffice && (bName === myOffice || bName.includes(myOffice) || myOffice.includes(bName));
-          const isCreator = d.itOfficerId === currentUser.uid;
-          return matchesOffice || isCreator;
+          return (d.itOfficerId === currentUser.uid) || (d.uploadedBy === currentUser.uid);
         });
 
         let pending = 0, office = 0, delivered = 0;
@@ -3991,7 +4384,9 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
           else pending++;
         });
 
-        setVal('statITTotalDeeds', deedsToCount.length);
+        // Arrived deeds total = office + delivered
+        const arrivedTotal = office + delivered;
+        setVal('statITTotalDeeds', arrivedTotal);
         setVal('statITPendingDeeds', pending);
         setVal('statITOfficeDeeds', office);
         setVal('statITDeliveredDeeds', delivered);
@@ -4043,12 +4438,14 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
         const qScope = isAdmin ? (filterBranchScope?.value || 'my_branch') : 'my_branch';
 
         window.itFilteredDeeds = (itAllDeeds || []).filter(d => {
-          // Branch scope filtering
-          if (qScope === 'my_branch') {
+          // Strict user isolation: Non-admin users ONLY see records they created/uploaded
+          if (!isAdmin) {
+            const isOwner = (d.itOfficerId === currentUser.uid) || (d.uploadedBy === currentUser.uid);
+            if (!isOwner) return false;
+          } else if (qScope === 'my_branch') {
             const bName = String(d.branchName || '').trim().toLowerCase();
             const matchesOffice = !myOffice || !bName || (bName === myOffice || bName.includes(myOffice) || myOffice.includes(bName));
-            const isCreator = d.itOfficerId === currentUser.uid;
-            if (!matchesOffice && !isCreator && bName) return false;
+            if (!matchesOffice && bName) return false;
           }
 
           // Policy / Name filter
@@ -4067,8 +4464,16 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
             if (!bmC.includes(qBM) && !bmN.includes(qBM)) return false;
           }
 
-          // Status filter
-          if (qStatus && d.status !== qStatus) return false;
+          // Status filter: "রেকর্ড তালিকা ও ট্র্যাকিং"-এ শুধুমাত্র যে দলিলগুলো এসেছে সেগুলোই দেখাবে!
+          // (Received at Office or Delivered)
+          // যদি ব্যবহারকারী স্পেসিফিক কোনো স্ট্যাটাস সিলেক্ট করেন, তবে সেটি ফিল্টার হবে।
+          // আর ডিফল্টভাবে কেবল আসা দলিলগুলো (অফিস ও বিতরণকৃত) দেখাবে, অপেক্ষমাণ (Pending) বাদ থাকবে।
+          if (qStatus) {
+            if (d.status !== qStatus) return false;
+          } else {
+            const isArrived = (d.status === 'Received at Office' || d.status === 'Delivered');
+            if (!isArrived) return false;
+          }
 
           return true;
         });
@@ -4544,6 +4949,7 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
       initBackupModule();
       initRestoreModule();
       initAuditLogsModule();
+      initForwardingModule();
     }
 
     /* ============================================================
@@ -4976,21 +5382,33 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
         return;
       }
 
+      // Compute duplicate frequencies across all loaded deeds
+      const itPolicyCounts = {};
+      (itAllDeeds || []).forEach(d => {
+        const p = String(d.policyNo || '').trim();
+        if (p && p !== '—' && p !== 'N/A') itPolicyCounts[p] = (itPolicyCounts[p] || 0) + 1;
+      });
+
       // Desktop Table
       if (tbody) {
         tbody.innerHTML = deeds.map(deed => {
           const isChecked = itSelectedDeedIds.has(deed.id);
+          const p = String(deed.policyNo || '').trim();
+          const isDuplicate = Boolean(p && itPolicyCounts[p] > 1);
           const badge = deed.status === 'Delivered' ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
             deed.status === 'Received at Office' ? 'bg-blue-100 text-blue-800 border border-blue-200' :
               'bg-amber-100 text-amber-800 border border-amber-200';
 
+          const dupBadge = isDuplicate ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.5 rounded-full ml-1" title="এই পলিসি নাম্বারটি ${itPolicyCounts[p]} বার বিদ্যমান">⚠️ ডুপ্লিকেট (${itPolicyCounts[p]})</span>` : '';
+          const rowStyle = isDuplicate ? 'bg-amber-50/60 border-l-4 border-l-amber-500 hover:bg-amber-100/60' : (isChecked ? 'bg-indigo-50/50 hover:bg-slate-50' : 'hover:bg-slate-50');
+
           return `
-            <tr class="hover:bg-slate-50 transition ${isChecked ? 'bg-indigo-50/50' : ''}">
+            <tr class="${rowStyle} transition">
               <td class="p-3 text-center">
                 <input type="checkbox" class="deed-select-cb rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" data-id="${deed.id}" ${isChecked ? 'checked' : ''}>
               </td>
               <td class="p-3 font-medium text-xs font-mono text-slate-600">${deed.refNo || 'N/A'}</td>
-              <td class="p-3 font-semibold text-indigo-800 font-mono">${deed.policyNo || '—'}</td>
+              <td class="p-3 font-semibold text-indigo-800 font-mono whitespace-nowrap">${deed.policyNo || '—'}${typeof isDuplicate !== 'undefined' && isDuplicate ? dupBadge : ''}</td>
               <td class="p-3 font-medium text-slate-800">${deed.policyHolderName || 'N/A'}</td>
               <td class="p-3">
                 <div class="font-medium text-slate-800 text-xs">${deed.bmName || 'N/A'}</div>
@@ -5017,13 +5435,15 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
       if (mobileContainer) {
         mobileContainer.innerHTML = deeds.map(deed => {
           const isChecked = itSelectedDeedIds.has(deed.id);
+          const p = String(deed.policyNo || '').trim();
+          const isDuplicate = Boolean(p && itPolicyCounts[p] > 1);
           const isDelivered = deed.status === 'Delivered';
           const isReceived = deed.status === 'Received at Office';
           const badge = isDelivered ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' :
             isReceived ? 'bg-blue-100 text-blue-800 border border-blue-200' :
               'bg-amber-100 text-amber-800 border border-amber-200';
-          const borderAccent = isDelivered ? 'border-l-4 border-l-emerald-500' :
-            isReceived ? 'border-l-4 border-l-blue-500' : 'border-l-4 border-l-amber-500';
+          const borderAccent = isDuplicate ? 'border-l-4 border-l-rose-500 bg-amber-50/20' : (isDelivered ? 'border-l-4 border-l-emerald-500' :
+            isReceived ? 'border-l-4 border-l-blue-500' : 'border-l-4 border-l-amber-500');
 
           return `
             <div class="bg-white p-3.5 rounded-2xl border ${isChecked ? 'border-indigo-500 ring-2 ring-indigo-200 bg-indigo-50/25' : 'border-slate-200/90'} ${borderAccent} shadow-sm space-y-2.5 transition">
@@ -5037,7 +5457,7 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
               <div class="space-y-1">
                 <div class="flex items-baseline justify-between gap-2">
                   <div class="flex items-center gap-1.5">
-                    <span class="font-mono font-bold text-indigo-700 text-sm tracking-wide">${deed.policyNo || '—'}</span>
+                    <span class="font-mono font-bold text-indigo-700 text-sm tracking-wide">${deed.policyNo || '—'}</span>${isDuplicate ? `<span class="text-[10px] bg-amber-100 text-amber-900 border border-amber-300 px-1.5 py-0.2 rounded-full font-bold ml-1">⚠️ ডুপ্লিকেট (${itPolicyCounts[p]})</span>` : ''}
                     ${deed.policyNo ? `<button type="button" onclick="navigator.clipboard.writeText('${deed.policyNo}'); if(window.showToast) window.showToast('পলিসি নং কপি হয়েছে!', 'info', 1500);" class="text-[10px] text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-1.5 py-0.5 rounded border border-indigo-100 mobile-tap" title="কপি করুন">📋 কপি</button>` : ''}
                   </div>
                   <span class="text-[11px] text-slate-400 font-mono">${deed.incomingDate || ''}</span>
@@ -5124,11 +5544,20 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
       const deliveredTo = document.getElementById('deliveredTo').value.trim();
       const deliveryDate = document.getElementById('deliveryDate').value;
       try {
-        await updateDoc(doc(db, 'deeds', id), {
-          status,
-          deliveredTo: status === 'Delivered' ? deliveredTo : null,
-          deliveryDate: status === 'Delivered' ? deliveryDate : null
+        const deed = (itAllDeeds || []).find(x => x.id === id);
+        const p = deed ? String(deed.policyNo || '').trim() : '';
+        const matchingDocs = p ? (itAllDeeds || []).filter(x => String(x.policyNo || '').trim() === p) : [deed];
+        const batch = writeBatch(db);
+        matchingDocs.forEach(d => {
+          if (d && d.id) {
+            batch.update(doc(db, 'deeds', d.id), {
+              status,
+              deliveredTo: status === 'Delivered' ? deliveredTo : null,
+              deliveryDate: status === 'Delivered' ? deliveryDate : null
+            });
+          }
         });
+        await batch.commit();
         showToast("ডেলিভারি স্ট্যাটাস আপডেট সম্পন্ন হয়েছে!", "success");
         window.logSystemActivity('STATUS', `ডেলিভারি স্ট্যাটাস আপডেট: ${status}${status === 'Delivered' ? ` (গ্রহীতা: ${deliveredTo}, তারিখ: ${deliveryDate})` : ''}`, id);
         document.getElementById('deliveryModal').classList.add('hidden');
@@ -6512,7 +6941,11 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
         if (currentUser && currentUser.role === 'super_admin' && typeof adminDeedsList !== 'undefined' && adminDeedsList && adminDeedsList.length) {
           return adminDeedsList;
         }
-        return (itAllDeeds && itAllDeeds.length) ? itAllDeeds : (window.itDeedsList || []);
+        const raw = (itAllDeeds && itAllDeeds.length) ? itAllDeeds : (window.itDeedsList || []);
+        if (currentUser && currentUser.role !== 'super_admin') {
+          return raw.filter(d => (d.itOfficerId === currentUser.uid) || (d.uploadedBy === currentUser.uid));
+        }
+        return raw;
       }
 
       function populateBMFilter() {
@@ -7705,6 +8138,1232 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
         `;
       }).join('');
     }
+
+
+    /* ============================================================
+       FORWARDING & SENT FOR DEED MODULE
+       ============================================================ */
+    function initForwardingModule() {
+      const modal = document.getElementById('docForwardingUploadModal');
+      const closeBtn = document.getElementById('closeDocForwardingUploadModal');
+      const cancelBtn = document.getElementById('fwdCancelModalBtn');
+      const dropZone = document.getElementById('fwdDropZone');
+      const fileInput = document.getElementById('fwdDocFileInput');
+      const selectFileBtn = document.getElementById('fwdSelectFileBtn');
+      const repickBtn = document.getElementById('fwdRepickFilesBtn');
+      const confirmSaveBtn = document.getElementById('fwdConfirmSaveBtn');
+
+      const uploadSelectArea = document.getElementById('fwdUploadSelectArea');
+      const parsingSpinner = document.getElementById('fwdParsingSpinner');
+      const previewContainer = document.getElementById('fwdPreviewContainer');
+
+      const previewTableBody = document.getElementById('fwdPreviewTableBody');
+      const previewCountBadge = document.getElementById('fwdPreviewCountBadge');
+      const previewRecvBadge = document.getElementById('fwdPreviewRecvCountBadge');
+      const previewDelivBadge = document.getElementById('fwdPreviewDelivCountBadge');
+      const previewDupBadge = document.getElementById('fwdPreviewDupCountBadge');
+      const duplicateBanner = document.getElementById('fwdDuplicateBanner');
+      const filterPreviewDupBtn = document.getElementById('fwdFilterPreviewDupBtn');
+
+      const extractedDateInput = document.getElementById('fwdExtractedDateInput');
+      const extractedRefInput = document.getElementById('fwdExtractedRefInput');
+      const extractedStatusSelect = document.getElementById('fwdExtractedStatusSelect');
+
+      // Global open modal helper
+      window.openDocForwardingUploadModal = () => {
+        resetUploadState();
+        modal.classList.remove('hidden');
+      };
+
+      const uploadBtn = document.getElementById('fwdUploadBtn');
+      if (uploadBtn) uploadBtn.onclick = window.openDocForwardingUploadModal;
+
+      const openDocxBtn = document.getElementById('openDocxForwardingUploadBtn');
+      if (openDocxBtn) openDocxBtn.onclick = window.openDocForwardingUploadModal;
+
+      const bulkTabDocxBtn = document.getElementById('bulkTabDocxBtn');
+      if (bulkTabDocxBtn) {
+        bulkTabDocxBtn.onclick = () => {
+          document.getElementById('bulkModal')?.classList.add('hidden');
+          window.openDocForwardingUploadModal();
+        };
+      }
+
+      if (closeBtn) closeBtn.onclick = () => modal.classList.add('hidden');
+      if (cancelBtn) cancelBtn.onclick = () => modal.classList.add('hidden');
+      if (repickBtn) repickBtn.onclick = () => resetUploadState();
+
+      let parsedRecords = [];
+      let showOnlyDuplicatesInPreview = false;
+
+      function resetUploadState() {
+        parsedRecords = [];
+        showOnlyDuplicatesInPreview = false;
+        if (fileInput) fileInput.value = '';
+        if (uploadSelectArea) uploadSelectArea.classList.remove('hidden');
+        if (parsingSpinner) parsingSpinner.classList.add('hidden');
+        if (previewContainer) previewContainer.classList.add('hidden');
+        if (duplicateBanner) duplicateBanner.classList.add('hidden');
+      }
+
+      if (selectFileBtn && fileInput) selectFileBtn.onclick = () => fileInput.click();
+      if (dropZone && fileInput) {
+        dropZone.onclick = (e) => {
+          if (e.target !== selectFileBtn && !selectFileBtn.contains(e.target)) {
+            fileInput.click();
+          }
+        };
+        ['dragenter', 'dragover'].forEach(name => {
+          dropZone.addEventListener(name, (e) => {
+            e.preventDefault(); e.stopPropagation();
+            dropZone.classList.add('border-indigo-500', 'bg-indigo-100/60');
+          });
+        });
+        ['dragleave', 'drop'].forEach(name => {
+          dropZone.addEventListener(name, (e) => {
+            e.preventDefault(); e.stopPropagation();
+            dropZone.classList.remove('border-indigo-500', 'bg-indigo-100/60');
+          });
+        });
+        dropZone.addEventListener('drop', (e) => {
+          if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length) {
+            handleDocxFiles(e.dataTransfer.files);
+          }
+        });
+      }
+
+      if (fileInput) {
+        fileInput.onchange = (e) => {
+          if (e.target.files && e.target.files.length) {
+            handleDocxFiles(e.target.files);
+          }
+        };
+      }
+
+      async function handleDocxFiles(files) {
+        if (typeof window.JSZip === 'undefined') {
+          return showToast("JSZip লাইব্রেরি লোড হয়নি! ইন্টারনেট কানেকশন চেক করুন।", "error");
+        }
+
+        uploadSelectArea.classList.add('hidden');
+        parsingSpinner.classList.remove('hidden');
+        previewContainer.classList.add('hidden');
+
+        try {
+          const allExtracted = [];
+          let detectedDate = '';
+          let detectedRef = '';
+
+          for (let i = 0; i < files.length; i++) {
+            const file = files[i];
+            if (!file.name.match(/\.docx?$/i)) {
+              showToast(`'${file.name}' বাদ দেওয়া হলো; শুধুমাত্র .docx ফাইল গ্রহণযোগ্য।`, "warning");
+              continue;
+            }
+
+            const zip = await window.JSZip.loadAsync(file);
+            const xmlFile = zip.file("word/document.xml");
+            if (!xmlFile) {
+              showToast(`'${file.name}'-এ Word XML পাওয়া যায়নি!`, "warning");
+              continue;
+            }
+
+            const docXml = await xmlFile.async("text");
+
+            // Extract Date from paragraphs
+            const paragraphs = docXml.split(/<w:p[\s>]/).slice(1).map(p => {
+              const texts = [];
+              const re = /<w:t(?:\s+[^>]*)?>([^<]*)<\/w:t>/g;
+              let m;
+              while ((m = re.exec(p)) !== null) texts.push(m[1]);
+              return texts.join('');
+            });
+
+            let fileDate = '';
+            for (const p of paragraphs) {
+              if (/ZvwiL|Date|Tarikh/i.test(p) || /\d{1,2}\s*[\/\-\.]\s*\d{1,2}\s*[\/\-\.]\s*202\d/.test(p)) {
+                const cleaned = p.replace(/\s+/g, ' ');
+                const m = cleaned.match(/(\d{1,2})\s*[\/\-\.]\s*(\d{1,2})\s*[\/\-\.]\s*(20\d{2})/);
+                if (m) {
+                  fileDate = `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+                  break;
+                }
+              }
+            }
+            if (!fileDate) {
+              for (const p of paragraphs) {
+                const m = p.match(/(\d{1,2})\s*[\/\-\.]\s*(\d{1,2})\s*[\/\-\.]\s*(\d{2})/);
+                if (m) {
+                  fileDate = `20${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+                  break;
+                }
+              }
+            }
+
+            if (fileDate && !detectedDate) detectedDate = fileDate;
+            if (!detectedRef) detectedRef = file.name.replace(/\.docx?$/i, '');
+
+            // Parse Table Rows
+            const rows = docXml.split(/<w:tr[\s>]/).slice(1);
+            rows.forEach(r => {
+              const cells = r.split(/<w:tc[\s>]/).slice(1).map(c => {
+                const texts = [];
+                const re = /<w:t(?:\s+[^>]*)?>([^<]*)<\/w:t>/g;
+                let m;
+                while ((m = re.exec(c)) !== null) texts.push(m[1]);
+                return texts.join('').trim();
+              });
+
+              const rowStr = cells.join(' ').toLowerCase();
+              if (rowStr.includes('policy') && rowStr.includes('name')) return;
+
+              for (let cIdx = 0; cIdx < cells.length; cIdx++) {
+                const cleanVal = cells[cIdx].replace(/\s+/g, '').replace(/[^\d\-]/g, '');
+                if (/^\d{8,14}(-\d+)?$/.test(cleanVal)) {
+                  let sl = '';
+                  if (cIdx > 0 && /^\d+$/.test(cells[cIdx - 1].trim())) {
+                    sl = cells[cIdx - 1].trim();
+                  }
+                  let name = '';
+                  if (cIdx + 1 < cells.length) {
+                    name = cells[cIdx + 1].trim();
+                  }
+                  if (cleanVal && name) {
+                    const parsedSlNum = parseInt(sl, 10);
+                    allExtracted.push({
+                      id: 'temp_' + Math.random().toString(36).substring(2, 9),
+                      sl: sl || String(allExtracted.length + 1).padStart(2, '0'),
+                      slNumber: !isNaN(parsedSlNum) ? parsedSlNum : (allExtracted.length + 1),
+                      policyNo: cleanVal,
+                      policyHolderName: name,
+                      date: fileDate || detectedDate || new Date().toISOString().split('T')[0],
+                      sourceFile: file.name
+                    });
+                  }
+                }
+              }
+            });
+          }
+
+          // Sort records strictly by serial number to preserve original forwarding document order
+          allExtracted.sort((a, b) => {
+            const numA = parseInt(a.slNumber || a.sl, 10);
+            const numB = parseInt(b.slNumber || b.sl, 10);
+            if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+            return (a.sl || '').localeCompare(b.sl || '');
+          });
+
+          if (!allExtracted.length) {
+            showToast("ফাইল থেকে কোনো পলিসি রেকর্ড পাওয়া যায়নি! ফাইলের টেবিল স্ট্রাকচার চেক করুন।", "warning");
+            resetUploadState();
+            return;
+          }
+
+          parsedRecords = allExtracted;
+          if (extractedDateInput) extractedDateInput.value = detectedDate || new Date().toISOString().split('T')[0];
+          if (extractedRefInput) extractedRefInput.value = detectedRef || 'Sent for Deed';
+
+          parsingSpinner.classList.add('hidden');
+          previewContainer.classList.remove('hidden');
+
+          renderUploadPreview();
+          showToast(`${files.length} টি ফাইল থেকে ${parsedRecords.length} টি রেকর্ড সফলভাবে এক্সট্রাক্ট হয়েছে!`, "success");
+
+        } catch (err) {
+          console.error(err);
+          showToast("ফাইল পার্স করতে ত্রুটি: " + err.message, "error");
+          resetUploadState();
+        }
+      }
+
+      function renderUploadPreview() {
+        // Frequency within parsed batch
+        const inBatchCounts = {};
+        parsedRecords.forEach(r => {
+          const p = r.policyNo;
+          inBatchCounts[p] = (inBatchCounts[p] || 0) + 1;
+        });
+
+        // Map existing Firestore deeds for current user/office
+        const isAdmin = currentUser.role === 'super_admin';
+        const userDeeds = (itAllDeeds || []).filter(d => {
+          if (!isAdmin) {
+            const isOwner = (d.itOfficerId === currentUser.uid) || (d.uploadedBy === currentUser.uid);
+            if (!isOwner) return false;
+          }
+          return true;
+        });
+
+        const dbPolicyMap = new Map();
+        userDeeds.forEach(d => {
+          const p = String(d.policyNo || '').trim();
+          if (p) {
+            // Prioritize Delivered > Received at Office > Pending
+            if (!dbPolicyMap.has(p)) {
+              dbPolicyMap.set(p, d);
+            } else {
+              const cur = dbPolicyMap.get(p);
+              if (d.status === 'Delivered' || (d.status === 'Received at Office' && cur.status !== 'Delivered')) {
+                dbPolicyMap.set(p, d);
+              }
+            }
+          }
+        });
+
+        let duplicateCount = 0;
+        let alreadyDeliveredCount = 0;
+        let alreadyReceivedCount = 0;
+
+        parsedRecords.forEach(r => {
+          const p = r.policyNo;
+          const countInBatch = inBatchCounts[p] || 0;
+          const existing = dbPolicyMap.get(p);
+
+          // Rule: A policy is a DUPLICATE ONLY if it appears more than once within sent forwarding files:
+          // A) Repeated within this uploaded forwarding file/batch (>1)
+          // B) OR previously sent in another forwarding file as a sent/pending deed
+          // CRITICAL: Deeds already Received at Office or Delivered are NOT duplicates! They take their rightful place.
+          if (countInBatch > 1) {
+            r.isDuplicate = true;
+            r.existingMatch = existing || null;
+            r.dupReason = `এই ফাইলে ${countInBatch} বার উল্লেখিত`;
+            duplicateCount++;
+          } else if (existing && existing.forwardingFile && existing.forwardingFile !== r.sourceFile && existing.status !== 'Delivered' && existing.status !== 'Received at Office') {
+            r.isDuplicate = true;
+            r.existingMatch = existing;
+            r.dupReason = `পূর্বে '${existing.forwardingFile}' ফরোয়ার্ডিংয়ে পাঠানো হয়েছিল`;
+            duplicateCount++;
+          } else {
+            r.isDuplicate = false;
+            r.dupReason = '';
+            r.existingMatch = existing || null;
+            if (existing) {
+              if (existing.status === 'Delivered') {
+                alreadyDeliveredCount++;
+              } else if (existing.status === 'Received at Office') {
+                alreadyReceivedCount++;
+              }
+            }
+          }
+        });
+
+        if (previewCountBadge) {
+          previewCountBadge.textContent = `মোট ${parsedRecords.length} টি রেকর্ড শনাক্ত হয়েছে`;
+        }
+        if (previewDupBadge) {
+          if (duplicateCount > 0) {
+            previewDupBadge.classList.remove('hidden');
+            previewDupBadge.textContent = `${duplicateCount} টি ডুপ্লিকেট`;
+          } else {
+            previewDupBadge.classList.add('hidden');
+          }
+        }
+
+        if (previewRecvBadge) {
+          if (alreadyReceivedCount > 0) {
+            previewRecvBadge.classList.remove('hidden');
+            previewRecvBadge.textContent = `${alreadyReceivedCount} টি ইতিমধ্যে অফিসে এসেছে`;
+          } else {
+            previewRecvBadge.classList.add('hidden');
+          }
+        }
+
+        if (previewDelivBadge) {
+          if (alreadyDeliveredCount > 0) {
+            previewDelivBadge.classList.remove('hidden');
+            previewDelivBadge.textContent = `${alreadyDeliveredCount} টি ইতিমধ্যে বিতরণ সম্পন্ন`;
+          } else {
+            previewDelivBadge.classList.add('hidden');
+          }
+        }
+
+        if (duplicateBanner) {
+          if (duplicateCount > 0) {
+            duplicateBanner.classList.remove('hidden');
+            const alertTitle = document.getElementById('fwdDupAlertTitle');
+            if (alertTitle) alertTitle.textContent = `${duplicateCount} টি ডুপ্লিকেট পলিসি নাম্বার শনাক্ত হয়েছে!`;
+            const alertSub = document.getElementById('fwdDupAlertSubtitle');
+            if (alertSub) alertSub.textContent = `একই পলিসি একাধিকবার প্রেরিত ফাইলে এসেছে। অফিসে প্রাপ্ত বা বিতরণকৃত দলিল ডুপ্লিকেট হিসেবে গণ্য নয়।`;
+          } else {
+            duplicateBanner.classList.add('hidden');
+          }
+        }
+
+        const displayList = showOnlyDuplicatesInPreview
+          ? parsedRecords.filter(r => r.isDuplicate)
+          : parsedRecords;
+
+        if (!previewTableBody) return;
+
+        if (!displayList.length) {
+          previewTableBody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">কোনো রেকর্ড প্রদর্শনের নেই।</td></tr>`;
+          return;
+        }
+
+        previewTableBody.innerHTML = displayList.map((item, idx) => {
+          const isDup = item.isDuplicate;
+          const existing = item.existingMatch;
+          const isDelivered = !isDup && existing && existing.status === 'Delivered';
+          const isReceived = !isDup && existing && existing.status === 'Received at Office';
+
+          let rowBg = 'hover:bg-slate-50';
+          let statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-semibold bg-slate-100 text-slate-700 border border-slate-200 px-2 py-0.5 rounded-full">⏳ অপেক্ষমাণ</span><span class="text-[10px] text-slate-400 block truncate max-w-[130px] mt-0.5" title="${item.sourceFile || ''}">${item.sourceFile || ''}</span>`;
+
+          if (isDup) {
+            rowBg = 'bg-rose-50/70 border-l-4 border-l-rose-500';
+            statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-rose-100 text-rose-800 border border-rose-300 px-1.5 py-0.5 rounded-full" title="${item.dupReason}">⚠️ ডুপ্লিকেট</span><span class="text-[10px] text-rose-600 block mt-0.5">${item.dupReason}</span>`;
+          } else if (isDelivered) {
+            rowBg = 'bg-emerald-50/60 border-l-4 border-l-emerald-500';
+            const delivInfo = existing.deliveredTo ? `গ্রহীতা: ${existing.deliveredTo}` : 'বিতরণ সম্পন্ন';
+            statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 px-2 py-0.5 rounded-full" title="${delivInfo}">✅ বিতরণকৃত</span><span class="text-[10px] text-emerald-700 block mt-0.5 font-medium truncate max-w-[140px]" title="${delivInfo}">${delivInfo}</span>`;
+          } else if (isReceived) {
+            rowBg = 'bg-blue-50/60 border-l-4 border-l-blue-500';
+            statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-bold bg-blue-100 text-blue-800 border border-blue-300 px-2 py-0.5 rounded-full" title="ইতিমধ্যে অফিসে সংরক্ষিত">📥 অফিসে এসেছে</span><span class="text-[10px] text-blue-700 block mt-0.5 font-medium">অফিসে সংরক্ষিত</span>`;
+          }
+
+          return `
+            <tr class="${rowBg} transition">
+              <td class="p-2.5 text-center font-mono text-slate-500">${item.sl || (idx + 1)}</td>
+              <td class="p-2.5 font-bold font-mono text-indigo-800 whitespace-nowrap">
+                ${item.policyNo}
+              </td>
+              <td class="p-2.5 font-medium text-slate-800">${item.policyHolderName}</td>
+              <td class="p-2.5 text-slate-600 font-mono text-[11px] whitespace-nowrap">${item.date || ''}</td>
+              <td class="p-2.5 whitespace-nowrap">${statusBadge}</td>
+              <td class="p-2.5 text-center">
+                <button type="button" onclick="window.removeParsedFwdItem('${item.id}')"
+                  class="text-rose-500 hover:text-rose-700 font-bold p-1 rounded hover:bg-rose-50 transition" title="বাদ দিন">
+                  ✕
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      window.removeParsedFwdItem = (id) => {
+        parsedRecords = parsedRecords.filter(r => r.id !== id);
+        renderUploadPreview();
+      };
+
+      if (filterPreviewDupBtn) {
+        filterPreviewDupBtn.onclick = () => {
+          showOnlyDuplicatesInPreview = !showOnlyDuplicatesInPreview;
+          filterPreviewDupBtn.textContent = showOnlyDuplicatesInPreview ? "সবগুলো রেকর্ড দেখুন" : "শুধুমাত্র ডুপ্লিকেট দেখুন";
+          renderUploadPreview();
+        };
+      }
+
+      // Save to Firestore: Links existing deeds (preserving Delivered/Office status) and creates new ones
+      if (confirmSaveBtn) {
+        confirmSaveBtn.onclick = async () => {
+          if (!parsedRecords.length) return showToast("সংরক্ষণ করার মতো কোনো রেকর্ড নেই!", "warning");
+
+          confirmSaveBtn.disabled = true;
+          confirmSaveBtn.textContent = "ডাটাবেজে যুক্ত হচ্ছে...";
+
+          try {
+            const chosenDate = (extractedDateInput?.value) || new Date().toISOString().split('T')[0];
+            const chosenRef = (extractedRefInput?.value || '').trim() || 'Sent for Deed';
+            const chosenStatus = (extractedStatusSelect?.value) || 'Pending';
+            const branch = currentUser.officeCode || 'Internal';
+            const isAdmin = currentUser.role === 'super_admin';
+
+            // Build map of existing deeds for this user to update without creating duplicate docs
+            const existingDeedsMap = new Map();
+            (itAllDeeds || []).forEach(d => {
+              if (!isAdmin) {
+                const isOwner = (d.itOfficerId === currentUser.uid) || (d.uploadedBy === currentUser.uid);
+                if (!isOwner) return;
+              }
+              const p = String(d.policyNo || '').trim();
+              if (p) {
+                if (!existingDeedsMap.has(p)) {
+                  existingDeedsMap.set(p, d);
+                } else {
+                  const cur = existingDeedsMap.get(p);
+                  if (d.status === 'Delivered' || (d.status === 'Received at Office' && cur.status !== 'Delivered')) {
+                    existingDeedsMap.set(p, d);
+                  }
+                }
+              }
+            });
+
+            const processedPolicyIds = new Set();
+            let updatedCount = 0;
+            let createdCount = 0;
+
+            // Batch writes in chunks of 400
+            const chunkSize = 400;
+            for (let i = 0; i < parsedRecords.length; i += chunkSize) {
+              const chunk = parsedRecords.slice(i, i + chunkSize);
+              const batch = writeBatch(db);
+
+              chunk.forEach((item, itemIdx) => {
+                const p = String(item.policyNo || '').trim();
+                const existing = p ? existingDeedsMap.get(p) : null;
+                const slNum = parseInt(item.slNumber || item.sl, 10) || (i + itemIdx + 1);
+
+                if (existing && !processedPolicyIds.has(p)) {
+                  // Existing deed found (e.g. Received at Office, Delivered, or previous draft)
+                  // Update it to link with this forwarding file and serial number, PRESERVING its status!
+                  processedPolicyIds.add(p);
+                  updatedCount++;
+
+                  const docRef = doc(db, 'deeds', existing.id);
+                  const updateData = {
+                    forwardingFile: item.sourceFile || existing.forwardingFile || '',
+                    forwardingDate: item.date || chosenDate || existing.forwardingDate || '',
+                    sl: item.sl || existing.sl || '',
+                    slNumber: slNum,
+                    isForwarded: true
+                  };
+
+                  if (chosenRef && (!existing.refNo || existing.refNo === 'Sent for Deed')) {
+                    updateData.refNo = chosenRef;
+                  }
+
+                  if (item.policyHolderName && (!existing.policyHolderName || existing.policyHolderName === 'N/A' || existing.policyHolderName.trim() === '')) {
+                    updateData.policyHolderName = item.policyHolderName;
+                  }
+
+                  // Keep existing Received at Office or Delivered status and delivery details intact!
+                  if (existing.status !== 'Received at Office' && existing.status !== 'Delivered') {
+                    updateData.status = chosenStatus;
+                  }
+
+                  batch.update(docRef, updateData);
+                } else {
+                  // Brand new deed from forwarding file
+                  createdCount++;
+                  const docRef = doc(collection(db, 'deeds'));
+                  batch.set(docRef, {
+                    refNo: chosenRef,
+                    policyNo: item.policyNo,
+                    policyHolderName: item.policyHolderName,
+                    bmCode: 'N/A',
+                    bmName: 'N/A',
+                    branchName: branch,
+                    status: chosenStatus,
+                    incomingDate: chosenDate,
+                    forwardingDate: item.date || chosenDate,
+                    forwardingFile: item.sourceFile || '',
+                    sl: item.sl || '',
+                    slNumber: slNum,
+                    isForwarded: true,
+                    deliveryDate: null,
+                    deliveredTo: null,
+                    itOfficerId: currentUser.uid,
+                    uploadedBy: currentUser.uid,
+                    uploaderEmail: currentUser.email || '',
+                    uploaderName: currentUser.displayName || currentUser.name || '',
+                    createdAt: serverTimestamp()
+                  });
+                }
+              });
+
+              await batch.commit();
+            }
+
+            const successMsg = updatedCount > 0
+              ? `${parsedRecords.length} টি রেকর্ডের মধ্যে ${createdCount} টি নতুন যুক্ত এবং ${updatedCount} টি বিদ্যমান দলিল (অফিস/ডেলিভারি স্ট্যাটাসসহ) সফলভাবে সিঙ্ক করা হয়েছে!`
+              : `${parsedRecords.length} টি রেকর্ড সফলভাবে ডাটাবেজে সংরক্ষণ করা হয়েছে!`;
+
+            showToast(successMsg, "success");
+            window.logSystemActivity('FORWARDING_UPLOAD', `ফরওয়ার্ডিং আপলোড: ${parsedRecords.length} টি রেকর্ড (${chosenRef})`, chosenRef);
+
+            modal.classList.add('hidden');
+            resetUploadState();
+
+            // Switch to Forwarding Tab
+            const tabBtn = document.getElementById('tabITForwardingBtn');
+            if (tabBtn) tabBtn.click();
+
+          } catch (err) {
+            console.error(err);
+            showToast("ডাটাবেজে সেভ করতে সমস্যা: " + err.message, "error");
+          } finally {
+            confirmSaveBtn.disabled = false;
+            confirmSaveBtn.textContent = "💾 ডাটাবেজে সংরক্ষণ করুন";
+          }
+        };
+      }
+
+      // ── Forwarding Section View & Filters ─────────────────────
+      let fwdSelectedIds = new Set();
+      let fwdActiveStatus = ''; // '', 'Pending', 'Received at Office', 'Delivered', 'duplicate'
+
+      const searchInput = document.getElementById('fwdSearchInput');
+      const fileFilter = document.getElementById('fwdFileFilter');
+      const resetBtn = document.getElementById('fwdResetFilterBtn');
+      const selectAllCb = document.getElementById('fwdSelectAllCb');
+      const batchMarkReceivedBtn = document.getElementById('fwdBatchMarkReceivedBtn');
+      const batchDeliverBtn = document.getElementById('fwdBatchDeliverBtn');
+      const exportCsvBtn = document.getElementById('fwdExportCsvBtn');
+
+      // KPI card click actions
+      document.getElementById('kpiFwdTotal')?.addEventListener('click', () => setFwdStatus(''));
+      document.getElementById('kpiFwdPending')?.addEventListener('click', () => setFwdStatus('Pending'));
+      document.getElementById('kpiFwdReceived')?.addEventListener('click', () => setFwdStatus('Received at Office'));
+      document.getElementById('kpiFwdDelivered')?.addEventListener('click', () => setFwdStatus('Delivered'));
+      document.getElementById('kpiFwdDuplicates')?.addEventListener('click', () => setFwdStatus('duplicate'));
+
+      function setFwdStatus(status) {
+        fwdActiveStatus = status;
+        document.querySelectorAll('.fwd-status-pill').forEach(pill => {
+          const pStatus = pill.getAttribute('data-fwd-status');
+          if (pStatus === status) {
+            pill.className = "fwd-status-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-white transition mobile-tap";
+          } else {
+            pill.className = "fwd-status-pill px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 border border-slate-200 transition mobile-tap";
+          }
+        });
+        renderForwardingModule();
+      }
+
+      document.querySelectorAll('.fwd-status-pill').forEach(pill => {
+        pill.addEventListener('click', () => {
+          setFwdStatus(pill.getAttribute('data-fwd-status') || '');
+        });
+      });
+
+      if (searchInput) searchInput.oninput = () => renderForwardingModule();
+      if (fileFilter) fileFilter.onchange = () => renderForwardingModule();
+      if (resetBtn) {
+        resetBtn.onclick = () => {
+          if (searchInput) searchInput.value = '';
+          if (fileFilter) fileFilter.value = '';
+          setFwdStatus('');
+        };
+      }
+
+      function updateFwdFileFilterOptions(pool) {
+        if (!fileFilter) return;
+        const currentVal = fileFilter.value;
+        const fileMap = new Map();
+        pool.forEach(d => {
+          const f = d.forwardingFile;
+          if (f) {
+            fileMap.set(f, (fileMap.get(f) || 0) + 1);
+          }
+        });
+        const sorted = Array.from(fileMap.keys()).sort();
+        let optionsHtml = `<option value="">সকল ফরওয়ার্ডিং ফাইল (${sorted.length} টি ফাইল)</option>`;
+        sorted.forEach(f => {
+          const count = fileMap.get(f);
+          optionsHtml += `<option value="${f}" ${f === currentVal ? 'selected' : ''}>${f} (${count} টি পলিসি)</option>`;
+        });
+        fileFilter.innerHTML = optionsHtml;
+        if (currentVal && fileMap.has(currentVal)) {
+          fileFilter.value = currentVal;
+        }
+      }
+
+      // Modal trigger helpers
+      window.fwdOpenDelivery = (id) => {
+        const d = (itAllDeeds || []).find(x => x.id === id);
+        if (d && window.openDeliveryModal) {
+          window.openDeliveryModal(d.id, 'Delivered', d.deliveredTo || '', d.deliveryDate || '');
+        }
+      };
+
+      window.fwdOpenStatus = (id) => {
+        const d = (itAllDeeds || []).find(x => x.id === id);
+        if (d && window.openDeliveryModal) {
+          window.openDeliveryModal(d.id, d.status || 'Pending', d.deliveredTo || '', d.deliveryDate || '');
+        }
+      };
+
+      window.fwdOpenEdit = (id) => {
+        const d = (itAllDeeds || []).find(x => x.id === id);
+        if (d && window.openEditDeedModal) {
+          window.openEditDeedModal(d.id, d.policyNo || '', d.policyHolderName || '', d.bmCode || '', d.bmName || '');
+        }
+      };
+
+      window.renderForwardingModule = function () {
+        const tbody = document.getElementById('fwdTableBody');
+        const mobileCards = document.getElementById('fwdMobileCards');
+        if (!tbody && !mobileCards) return;
+
+        const myOffice = (currentUser?.officeCode || '').trim().toLowerCase();
+        const isAdmin = currentUser.role === 'super_admin';
+
+        // Strict user isolation: Non-admin users only see their own records
+        const userDeeds = (itAllDeeds || []).filter(d => {
+          if (!isAdmin) {
+            const isOwner = (d.itOfficerId === currentUser.uid) || (d.uploadedBy === currentUser.uid);
+            if (!isOwner) return false;
+          }
+          return true;
+        });
+
+        // Build a status map of all office-received and delivered deeds
+        // so any deed that arrived at office or was delivered takes its rightful place with full details!
+        const officeStatusMap = new Map();
+        userDeeds.forEach(d => {
+          const p = String(d.policyNo || '').trim();
+          if (p && (d.status === 'Received at Office' || d.status === 'Delivered')) {
+            if (!officeStatusMap.has(p) || d.status === 'Delivered') {
+              officeStatusMap.set(p, d);
+            }
+          }
+        });
+
+        // Forwarding pool: Deeds that are part of forwarding letters
+        const pool = userDeeds.filter(d => Boolean(d.forwardingFile || d.isForwarded));
+
+        updateFwdFileFilterOptions(pool);
+
+        const qFile = (fileFilter?.value || '').trim();
+        const qSearch = (searchInput?.value || '').trim().toLowerCase();
+
+        // Scope to selected forwarding file (or all forwarding files)
+        const scopePool = qFile ? pool.filter(d => d.forwardingFile === qFile) : pool;
+
+        // Policy frequency within scopePool (to detect if same file sent duplicate policy entries)
+        const scopeFreq = {};
+        scopePool.forEach(d => {
+          const p = String(d.policyNo || '').trim();
+          if (p && p !== '—' && p !== 'N/A') {
+            scopeFreq[p] = (scopeFreq[p] || 0) + 1;
+          }
+        });
+
+        // Policy frequency across ALL forwarding files (to detect if sent in multiple forwarding files)
+        const fwdTotalFreq = {};
+        pool.forEach(d => {
+          const p = String(d.policyNo || '').trim();
+          if (p && p !== '—' && p !== 'N/A') {
+            fwdTotalFreq[p] = (fwdTotalFreq[p] || 0) + 1;
+          }
+        });
+
+        // Compute KPI counts dynamically based on the selected file scope!
+        let totalFwd = 0;
+        let pendingCount = 0;
+        let receivedCount = 0;
+        let deliveredCount = 0;
+        let duplicateCount = 0;
+
+        scopePool.forEach(d => {
+          totalFwd++;
+          const p = String(d.policyNo || '').trim();
+          const actual = (d.status === 'Pending' && p && officeStatusMap.has(p)) ? officeStatusMap.get(p) : d;
+          const status = actual.status || d.status;
+
+          if (status === 'Delivered') deliveredCount++;
+          else if (status === 'Received at Office') receivedCount++;
+          else pendingCount++;
+
+          // A deed is ONLY a duplicate if it was sent multiple times in forwarding files!
+          // Arrived or delivered deeds are NOT duplicates.
+          const isDup = Boolean(p && (scopeFreq[p] > 1 || (qFile && fwdTotalFreq[p] > 1)));
+          if (isDup) duplicateCount++;
+        });
+
+        const setElText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setElText('statFwdTotal', totalFwd);
+        setElText('statFwdPending', pendingCount);
+        setElText('statFwdReceived', receivedCount);
+        setElText('statFwdDelivered', deliveredCount);
+        setElText('statFwdDuplicates', duplicateCount);
+
+        setElText('fwdPillPendingCount', pendingCount);
+        setElText('fwdPillReceivedCount', receivedCount);
+        setElText('fwdPillDeliveredCount', deliveredCount);
+        setElText('fwdPillDuplicateCount', duplicateCount);
+
+        // Update badge and Delete Forwarding buttons visibility
+        const deleteFileBtn = document.getElementById('fwdDeleteFileBtn');
+        const deleteFileHeaderBtn = document.getElementById('fwdDeleteFileBtnHeader');
+        if (qFile) {
+          setElText('fwdTotalBadge', `${qFile} (${totalFwd} টি পলিসি)`);
+          if (deleteFileBtn) {
+            deleteFileBtn.classList.remove('hidden');
+            deleteFileBtn.title = `'${qFile}'-এর সকল ${totalFwd}টি রেকর্ড মুছে ফেলুন`;
+          }
+          if (deleteFileHeaderBtn) {
+            deleteFileHeaderBtn.classList.remove('hidden');
+            deleteFileHeaderBtn.title = `'${qFile}'-এর সকল ${totalFwd}টি রেকর্ড মুছে ফেলুন`;
+          }
+        } else {
+          setElText('fwdTotalBadge', `মোট ${totalFwd} টি পলিসি (${pool.length} টি মোট রেকর্ড)`);
+          if (deleteFileBtn) deleteFileBtn.classList.add('hidden');
+          if (deleteFileHeaderBtn) deleteFileHeaderBtn.classList.add('hidden');
+        }
+
+        // Pending badge on tab
+        const tabBadge = document.getElementById('tabITForwardingPendingBadge');
+        if (tabBadge) {
+          if (pendingCount > 0) {
+            tabBadge.classList.remove('hidden');
+            tabBadge.textContent = pendingCount;
+          } else {
+            tabBadge.classList.add('hidden');
+          }
+        }
+
+        // Apply Status and Search filters on scopePool
+        const filtered = scopePool.filter(d => {
+          const p = String(d.policyNo || '').trim();
+          const actual = (d.status === 'Pending' && p && officeStatusMap.has(p)) ? officeStatusMap.get(p) : d;
+          const effectiveStatus = actual.status || d.status;
+          const isDup = Boolean(p && (scopeFreq[p] > 1 || (qFile && fwdTotalFreq[p] > 1)));
+
+          if (fwdActiveStatus === 'duplicate') {
+            if (!isDup) return false;
+          } else if (fwdActiveStatus && effectiveStatus !== fwdActiveStatus) {
+            return false;
+          }
+
+          if (qSearch) {
+            const pNo = String(d.policyNo || '').toLowerCase();
+            const pName = String(d.policyHolderName || '').toLowerCase();
+            const pFile = String(d.forwardingFile || '').toLowerCase();
+            const pRef = String(d.refNo || '').toLowerCase();
+            const pDeliv = String(actual.deliveredTo || d.deliveredTo || '').toLowerCase();
+            if (!pNo.includes(qSearch) && !pName.includes(qSearch) && !pFile.includes(qSearch) && !pRef.includes(qSearch) && !pDeliv.includes(qSearch)) return false;
+          }
+
+          return true;
+        });
+
+        // Store active filtered list for select-all actions
+        window.fwdFilteredDeeds = filtered;
+
+        // Sort in EXACT serial number order (01, 02, 03... 49, 50)
+        filtered.sort((a, b) => {
+          const numA = parseInt(a.slNumber || a.sl, 10);
+          const numB = parseInt(b.slNumber || b.sl, 10);
+          if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+          return (a.sl || '').localeCompare(b.sl || '');
+        });
+
+        setElText('fwdResultCountBadge', `${filtered.length} টি রেকর্ড`);
+
+        if (selectAllCb) {
+          selectAllCb.checked = filtered.length > 0 && filtered.every(d => fwdSelectedIds.has(d.id));
+        }
+
+        // Render Desktop Table
+        if (tbody) {
+          if (!filtered.length) {
+            tbody.innerHTML = `<tr><td colspan="8" class="text-center p-8 text-slate-400">কোনো রেকর্ড পাওয়া যায়নি।</td></tr>`;
+          } else {
+            tbody.innerHTML = filtered.map((deed, idx) => {
+              const isChecked = fwdSelectedIds.has(deed.id);
+              const p = String(deed.policyNo || '').trim();
+              const actual = (deed.status === 'Pending' && p && officeStatusMap.has(p)) ? officeStatusMap.get(p) : deed;
+              const effectiveStatus = actual.status || deed.status || 'Pending';
+              const effectiveDeliveredTo = actual.deliveredTo || deed.deliveredTo || '';
+              const effectiveDeliveryDate = actual.deliveryDate || deed.deliveryDate || '';
+              const effectiveId = actual.id || deed.id;
+
+              const isDelivered = effectiveStatus === 'Delivered';
+              const isReceived = effectiveStatus === 'Received at Office';
+              const isPending = !isDelivered && !isReceived;
+
+              const isDup = Boolean(p && (scopeFreq[p] > 1 || (qFile && fwdTotalFreq[p] > 1)));
+
+              const badge = isDelivered
+                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                : isReceived
+                  ? 'bg-blue-100 text-blue-800 border border-blue-200'
+                  : 'bg-amber-100 text-amber-800 border border-amber-200';
+
+              const statusText = isDelivered
+                ? '✅ বিতরণকৃত'
+                : isReceived
+                  ? '📥 অফিসে এসেছে'
+                  : '⏳ দলিল আসেনি (Pending)';
+
+              const rowBg = isDup
+                ? 'bg-rose-50/70 border-l-4 border-l-rose-500 hover:bg-rose-100/70'
+                : isDelivered
+                  ? 'bg-emerald-50/30 hover:bg-emerald-50/60'
+                  : isReceived
+                    ? 'bg-blue-50/30 hover:bg-blue-50/60'
+                    : isChecked
+                      ? 'bg-indigo-50/50'
+                      : 'hover:bg-slate-50';
+
+              const dupBadge = isDup
+                ? `<span class="inline-flex items-center gap-0.5 text-[10px] font-bold bg-rose-100 text-rose-900 border border-rose-300 px-1.5 py-0.5 rounded-full ml-1" title="এই পলিসি নাম্বারটি ফাইলে একাধিকবার প্রেরিত">⚠️ ডুপ্লিকেট (${scopeFreq[p] || fwdTotalFreq[p]})` + '</span>'
+                : '';
+
+              let actionBtns = '';
+              if (isPending) {
+                actionBtns = `
+                  <button type="button" onclick="window.markDeedAsReceived('${effectiveId}')"
+                    class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-2 py-1 rounded shadow-xs transition" title="দলিল অফিসে এসেছে চিহ্নিত করুন">
+                    📥 এসেছে
+                  </button>
+                  <button type="button" onclick="window.fwdOpenDelivery('${effectiveId}')"
+                    class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 px-2 py-1 rounded font-medium transition" title="সরাসরি ডেলিভারি">
+                    📦 ডেলিভারি
+                  </button>
+                `;
+              } else if (isReceived) {
+                actionBtns = `
+                  <button type="button" onclick="window.fwdOpenDelivery('${effectiveId}')"
+                    class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-2.5 py-1 rounded shadow-xs transition" title="গ্রাহক বা প্রতিনিধির নিকট ডেলিভারি করুন">
+                    📦 ডেলিভারি
+                  </button>
+                  <button type="button" onclick="window.markDeedAsPending('${effectiveId}')"
+                    class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2 py-1 rounded font-medium transition" title="ভুলবশত মার্ক করা হলে পুনরায় আসেনি হিসেবে চিহ্নিত করুন">
+                    ↩️ ফেরত
+                  </button>
+                `;
+              } else {
+                actionBtns = `
+                  <button type="button" onclick="window.fwdOpenStatus('${effectiveId}')"
+                    class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 px-2 py-1 rounded font-medium transition">
+                    🏷️ স্ট্যাটাস
+                  </button>
+                `;
+              }
+
+              actionBtns += `
+                <button type="button" onclick="window.fwdOpenEdit('${effectiveId}')"
+                  class="text-xs bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 px-1.5 py-1 rounded transition" title="এডিট">
+                  ✏️
+                </button>
+                <button type="button" onclick="deleteITDeed('${effectiveId}')"
+                  class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 px-1.5 py-1 rounded transition" title="মুছে ফেলুন">
+                  🗑️
+                </button>
+              `;
+
+              const deliveryText = isDelivered
+                ? `<span class="font-bold text-emerald-800">${effectiveDeliveredTo || 'গ্রহীতা'}</span><br><span class="text-slate-400 font-mono text-[10px]">${effectiveDeliveryDate || ''}</span>`
+                : isReceived
+                  ? '<span class="text-blue-700 font-medium">অফিসে সংরক্ষিত</span>'
+                  : '<span class="text-amber-700 font-medium">হেড অফিসে অপেক্ষমাণ</span>';
+
+              return `
+                <tr class="${rowBg} transition">
+                  <td class="p-3 text-center">
+                    <input type="checkbox" class="fwd-select-cb rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer" data-id="${effectiveId}" ${isChecked ? 'checked' : ''}>
+                  </td>
+                  <td class="p-3 text-center font-mono text-slate-500">${deed.sl || (idx + 1)}</td>
+                  <td class="p-3 font-bold font-mono text-indigo-800 whitespace-nowrap">
+                    ${deed.policyNo || '—'}
+                    ${dupBadge}
+                  </td>
+                  <td class="p-3 font-semibold text-slate-800">${deed.policyHolderName || 'N/A'}</td>
+                  <td class="p-3 whitespace-nowrap">
+                    <span class="font-mono text-slate-700 text-[11px] block">${deed.forwardingDate || deed.incomingDate || '—'}</span>
+                    <span class="text-[10px] text-slate-400 block truncate max-w-[140px]" title="${deed.forwardingFile || deed.refNo || ''}">${deed.forwardingFile || deed.refNo || 'Forwarding'}</span>
+                  </td>
+                  <td class="p-3 whitespace-nowrap">
+                    <span class="text-xs px-2.5 py-1 rounded-full font-bold ${badge}">${statusText}</span>
+                  </td>
+                  <td class="p-3 text-xs whitespace-nowrap">${deliveryText}</td>
+                  <td class="p-3 text-center space-x-1 whitespace-nowrap">${actionBtns}</td>
+                </tr>
+              `;
+            }).join('');
+          }
+        }
+
+        // Render Mobile Cards
+        if (mobileCards) {
+          if (!filtered.length) {
+            mobileCards.innerHTML = `<div class="text-center p-8 text-slate-400 bg-white rounded-xl border border-slate-200">কোনো রেকর্ড পাওয়া যায়নি।</div>`;
+          } else {
+            mobileCards.innerHTML = filtered.map(deed => {
+              const isChecked = fwdSelectedIds.has(deed.id);
+              const p = String(deed.policyNo || '').trim();
+              const actual = (deed.status === 'Pending' && p && officeStatusMap.has(p)) ? officeStatusMap.get(p) : deed;
+              const effectiveStatus = actual.status || deed.status || 'Pending';
+              const effectiveDeliveredTo = actual.deliveredTo || deed.deliveredTo || '';
+              const effectiveDeliveryDate = actual.deliveryDate || deed.deliveryDate || '';
+              const effectiveId = actual.id || deed.id;
+
+              const isDelivered = effectiveStatus === 'Delivered';
+              const isReceived = effectiveStatus === 'Received at Office';
+
+              const isDup = Boolean(p && (scopeFreq[p] > 1 || (qFile && fwdTotalFreq[p] > 1)));
+
+              const badge = isDelivered
+                ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                : isReceived
+                  ? 'bg-blue-100 text-blue-800 border border-blue-200'
+                  : 'bg-amber-100 text-amber-800 border border-amber-200';
+
+              const statusText = isDelivered ? '✅ বিতরণকৃত' : isReceived ? '📥 অফিসে এসেছে' : '⏳ দলিল আসেনি';
+              const borderAccent = isDup
+                ? 'border-l-4 border-l-rose-500 bg-rose-50/20'
+                : isDelivered
+                  ? 'border-l-4 border-l-emerald-500 bg-emerald-50/20'
+                  : isReceived
+                    ? 'border-l-4 border-l-blue-500 bg-blue-50/20'
+                    : 'border-l-4 border-l-amber-500';
+
+              return `
+                <div class="bg-white p-3.5 rounded-2xl border ${isChecked ? 'border-indigo-500 ring-2 ring-indigo-200' : 'border-slate-200'} ${borderAccent} shadow-sm space-y-2.5 transition">
+                  <div class="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
+                    <div class="flex items-center gap-2">
+                      <input type="checkbox" class="fwd-select-cb rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 cursor-pointer w-4 h-4" data-id="${effectiveId}" ${isChecked ? 'checked' : ''}>
+                      <span class="text-xs font-mono font-bold text-slate-500">SL: ${deed.sl || '—'}</span>
+                    </div>
+                    <span class="text-[11px] px-2.5 py-0.5 rounded-full font-bold ${badge}">${statusText}</span>
+                  </div>
+                  <div class="space-y-1">
+                    <div class="flex items-baseline justify-between gap-2">
+                      <div class="flex items-center gap-1.5 flex-wrap">
+                        <span class="font-mono font-bold text-indigo-700 text-sm tracking-wide">${deed.policyNo || '—'}</span>
+                        ${isDup ? `<span class="text-[10px] bg-rose-100 text-rose-900 border border-rose-300 px-1.5 py-0.2 rounded-full font-bold">⚠️ ডুপ্লিকেট</span>` : ''}
+                      </div>
+                      <span class="text-[11px] text-slate-400 font-mono">${deed.forwardingDate || deed.incomingDate || ''}</span>
+                    </div>
+                    <div class="font-bold text-slate-800 text-sm">${deed.policyHolderName || 'N/A'}</div>
+                    <div class="text-[11px] text-slate-400 truncate">${deed.forwardingFile || deed.refNo || ''}</div>
+                    ${isDelivered && effectiveDeliveredTo ? `<div class="text-xs text-emerald-700 font-medium">গ্রহীতা: ${effectiveDeliveredTo} (${effectiveDeliveryDate || ''})</div>` : ''}
+                  </div>
+                  <div class="flex items-center justify-end gap-1.5 pt-1.5 border-t border-slate-100">
+                    ${effectiveStatus === 'Pending' ? `
+                      <button type="button" onclick="window.markDeedAsReceived('${effectiveId}')"
+                        class="text-xs bg-blue-600 hover:bg-blue-700 text-white font-semibold px-2.5 py-1.5 rounded-xl shadow-xs transition mobile-tap flex items-center gap-1">
+                        <span>📥</span><span>দলিল এসেছে</span>
+                      </button>
+                      <button type="button" onclick="window.fwdOpenDelivery('${effectiveId}')"
+                        class="text-xs bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-medium px-2.5 py-1.5 rounded-xl transition mobile-tap flex items-center gap-1">
+                        <span>📦</span><span>ডেলিভারি</span>
+                      </button>
+                    ` : effectiveStatus === 'Received at Office' ? `
+                      <button type="button" onclick="window.fwdOpenDelivery('${effectiveId}')"
+                        class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-xl shadow-xs transition mobile-tap flex items-center gap-1">
+                        <span>📦</span><span>ডেলিভারি</span>
+                      </button>
+                      <button type="button" onclick="window.markDeedAsPending('${effectiveId}')"
+                        class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-medium px-2.5 py-1.5 rounded-xl transition mobile-tap">
+                        ↩️ ফেরত
+                      </button>
+                    ` : `
+                      <button type="button" onclick="window.fwdOpenStatus('${effectiveId}')"
+                        class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 font-medium px-2.5 py-1.5 rounded-xl transition mobile-tap">
+                        🏷️ স্ট্যাটাস
+                      </button>
+                    `}
+                    <button type="button" onclick="deleteITDeed('${effectiveId}')"
+                      class="text-xs bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-medium px-2 py-1.5 rounded-xl transition mobile-tap">
+                      🗑️
+                    </button>
+                  </div>
+                </div>
+              `;
+            }).join('');
+          }
+        }
+
+        // Attach checkbox event listeners
+        document.querySelectorAll('.fwd-select-cb').forEach(cb => {
+          cb.onchange = (e) => {
+            const id = e.target.dataset.id;
+            if (e.target.checked) fwdSelectedIds.add(id);
+            else fwdSelectedIds.delete(id);
+            if (selectAllCb) {
+              selectAllCb.checked = filtered.length > 0 && filtered.every(d => fwdSelectedIds.has(d.id));
+            }
+          };
+        });
+      };
+
+      // Select All checkbox
+      if (selectAllCb) {
+        selectAllCb.onchange = (e) => {
+          const isChecked = e.target.checked;
+          const currentList = window.fwdFilteredDeeds || [];
+          if (isChecked) {
+            currentList.forEach(d => fwdSelectedIds.add(d.id));
+          } else {
+            fwdSelectedIds.clear();
+          }
+          renderForwardingModule();
+        };
+      }
+
+      // Quick action: Mark deed as received (syncs all matching docs if policy exists in multiple)
+      window.markDeedAsReceived = async (id) => {
+        try {
+          const deed = (itAllDeeds || []).find(x => x.id === id);
+          const p = deed ? String(deed.policyNo || '').trim() : '';
+          const matchingDocs = p ? (itAllDeeds || []).filter(x => String(x.policyNo || '').trim() === p) : [deed];
+          const batch = writeBatch(db);
+          const today = new Date().toISOString().split('T')[0];
+          matchingDocs.forEach(d => {
+            if (d && d.id) {
+              batch.update(doc(db, 'deeds', d.id), {
+                status: 'Received at Office',
+                incomingDate: today
+              });
+            }
+          });
+          await batch.commit();
+          showToast("দলিলটি 'Received at Office' (অফিসে প্রাপ্ত) হিসেবে চিহ্নিত হয়েছে!", "success");
+          window.logSystemActivity('STATUS', `দলিল আগমন চিহ্নিত: Received at Office`, id);
+        } catch (err) {
+          showToast("ত্রুটি: " + err.message, "error");
+        }
+      };
+
+      // Quick action: Revert to pending (syncs all matching docs if policy exists in multiple)
+      window.markDeedAsPending = async (id) => {
+        try {
+          const deed = (itAllDeeds || []).find(x => x.id === id);
+          const p = deed ? String(deed.policyNo || '').trim() : '';
+          const matchingDocs = p ? (itAllDeeds || []).filter(x => String(x.policyNo || '').trim() === p) : [deed];
+          const batch = writeBatch(db);
+          matchingDocs.forEach(d => {
+            if (d && d.id) {
+              batch.update(doc(db, 'deeds', d.id), {
+                status: 'Pending',
+                deliveryDate: null,
+                deliveredTo: null
+              });
+            }
+          });
+          await batch.commit();
+          showToast("দলিলটি পুনরায় 'Pending' (অপেক্ষমাণ) করা হয়েছে!", "info");
+          window.logSystemActivity('STATUS', `দলিল স্ট্যাটাস রিভার্ট: Pending`, id);
+        } catch (err) {
+          showToast("ত্রুটি: " + err.message, "error");
+        }
+      };
+
+      // Batch action: Mark Received
+      if (batchMarkReceivedBtn) {
+        batchMarkReceivedBtn.onclick = async () => {
+          const ids = Array.from(fwdSelectedIds);
+          if (!ids.length) return showToast("দয়া করে অন্তত একটি রেকর্ড নির্বাচন করুন!", "warning");
+
+          const confirmed = await showConfirmModal({
+            title: "একসাথে 'দলিল এসেছে' মার্ক করুন",
+            message: `আপনি কি নির্বাচিত ${ids.length} টি দলিলের স্ট্যাটাস 'Received at Office'-এ পরিবর্তন করতে চান?`,
+            confirmText: "হ্যাঁ, পরিবর্তন করুন"
+          });
+
+          if (confirmed) {
+            try {
+              const batch = writeBatch(db);
+              ids.forEach(id => {
+                batch.update(doc(db, 'deeds', id), {
+                  status: 'Received at Office',
+                  incomingDate: new Date().toISOString().split('T')[0]
+                });
+              });
+              await batch.commit();
+              showToast(`${ids.length} টি রেকর্ড সফলভাবে 'Received at Office' করা হয়েছে!`, "success");
+              window.logSystemActivity('STATUS', `ব্যাচ দলিল প্রাপ্তি চিহ্নিত: ${ids.length} টি রেকর্ড`, 'Batch');
+              fwdSelectedIds.clear();
+              renderForwardingModule();
+            } catch (err) {
+              showToast("ব্যাচ আপডেটে সমস্যা: " + err.message, "error");
+            }
+          }
+        };
+      }
+
+      // Batch action: Deliver
+      if (batchDeliverBtn) {
+        batchDeliverBtn.onclick = () => {
+          const ids = Array.from(fwdSelectedIds);
+          if (!ids.length) return showToast("দয়া করে অন্তত একটি রেকর্ড নির্বাচন করুন!", "warning");
+          if (window.openBulkDeliveryWithIds) {
+            window.openBulkDeliveryWithIds(ids);
+          } else {
+            showToast("বাল্ক ডেলিভারি মডিউল লোড হচ্ছে...", "info");
+          }
+        };
+      }
+
+      // Export CSV
+      if (exportCsvBtn) {
+        exportCsvBtn.onclick = () => {
+          const qFile = (fileFilter?.value || '').trim();
+          const list = (itAllDeeds || []).filter(d => {
+            const isOwner = (currentUser.role === 'super_admin') || (d.itOfficerId === currentUser.uid) || (d.uploadedBy === currentUser.uid);
+            if (!isOwner) return false;
+            if (qFile && d.forwardingFile !== qFile) return false;
+            return true;
+          });
+          if (!list.length) return showToast("কোনো তথ্য নেই!", "warning");
+          if (window.exportDeedsToCSV) {
+            window.exportDeedsToCSV(list, qFile ? qFile.replace(/\.docx?$/i, '') : 'Sent_For_Deed_Forwarding');
+          } else {
+            showToast("এক্সপোর্ট ফাংশন লোড হচ্ছে...", "info");
+          }
+        };
+      }
+
+      // Delete Entire Forwarding File Handler
+      async function handleDeleteSelectedForwarding() {
+        const qFile = (fileFilter?.value || '').trim();
+        if (!qFile) {
+          return showToast("দয়া করে ড্রপডাউন থেকে যে ফরওয়ার্ডিংটি মুছতে চান সেটি সিলেক্ট করুন!", "warning");
+        }
+
+        const recordsToDelete = (itAllDeeds || []).filter(d => {
+          const isOwner = (currentUser.role === 'super_admin') || (d.itOfficerId === currentUser.uid) || (d.uploadedBy === currentUser.uid);
+          return isOwner && d.forwardingFile === qFile;
+        });
+
+        if (!recordsToDelete.length) {
+          return showToast(`'${qFile}' ফাইলের কোনো রেকর্ড পাওয়া যায়নি!`, "warning");
+        }
+
+        const confirmed = await showConfirmModal({
+          title: "সম্পূর্ণ ফরওয়ার্ডিং মুছে ফেলা",
+          message: `আপনি কি '${qFile}' ফরওয়ার্ডিং ফাইলের সকল ${recordsToDelete.length}টি রেকর্ড ডাটাবেজ থেকে মুছে ফেলতে চান?\n\nমুছে ফেললে আপনি নতুন করে সংশোধিত ফাইলটি আপলোড করতে পারবেন।`,
+          confirmText: "হ্যাঁ, সম্পূর্ণ মুছে ফেলুন"
+        });
+
+        if (!confirmed) return;
+
+        showToast(`'${qFile}'-এর ${recordsToDelete.length}টি রেকর্ড মুছে ফেলা হচ্ছে...`, "info");
+
+        try {
+          const chunkSize = 400;
+          for (let i = 0; i < recordsToDelete.length; i += chunkSize) {
+            const chunk = recordsToDelete.slice(i, i + chunkSize);
+            const batch = writeBatch(db);
+            chunk.forEach(d => {
+              batch.delete(doc(db, 'deeds', d.id));
+            });
+            await batch.commit();
+          }
+
+          showToast(`'${qFile}'-এর সকল ${recordsToDelete.length}টি রেকর্ড সফলভাবে মুছে ফেলা হয়েছে!`, "success");
+          window.logSystemActivity('FORWARDING_DELETE', `ফরওয়ার্ডিং ফাইল ডিলিট: '${qFile}' (${recordsToDelete.length} টি রেকর্ড)`, qFile);
+
+          if (fileFilter) fileFilter.value = '';
+          fwdSelectedIds.clear();
+          renderForwardingModule();
+
+          // Offer immediate re-upload
+          const wantReupload = await showConfirmModal({
+            title: "নতুন ফাইল আপলোড করবেন?",
+            message: `'${qFile}' সফলভাবে মুছে ফেলা হয়েছে। আপনি কি এখন নতুন বা সংশোধিত ফরওয়ার্ডিং ডক ফাইল আপলোড করতে চান?`,
+            confirmText: "হ্যাঁ, নতুন ফাইল আপলোড করুন"
+          });
+          if (wantReupload && window.openDocForwardingUploadModal) {
+            window.openDocForwardingUploadModal();
+          }
+
+        } catch (err) {
+          console.error(err);
+          showToast("ফরওয়ার্ডিং রেকর্ড মুছে ফেলতে ত্রুটি: " + err.message, "error");
+        }
+      }
+
+      const deleteFileBtn = document.getElementById('fwdDeleteFileBtn');
+      const deleteFileHeaderBtn = document.getElementById('fwdDeleteFileBtnHeader');
+      if (deleteFileBtn) deleteFileBtn.onclick = handleDeleteSelectedForwarding;
+      if (deleteFileHeaderBtn) deleteFileHeaderBtn.onclick = handleDeleteSelectedForwarding;
+    }
+
 
     // Initialize password modal handlers immediately
     initPasswordModal();
