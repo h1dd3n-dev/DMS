@@ -2254,78 +2254,166 @@
 
   <!-- Modal: Bulk Delivery Hub -->
   <div id="bulkDeliveryModal"
-    class="hidden fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    class="hidden fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 overflow-y-auto">
     <div
-      class="bg-white rounded-2xl w-full max-w-4xl max-h-[92vh] flex flex-col p-4 sm:p-6 shadow-2xl space-y-4 my-auto overflow-hidden">
+      class="bg-white rounded-t-2xl sm:rounded-2xl w-full max-w-5xl h-[95vh] sm:h-auto sm:max-h-[92vh] flex flex-col p-3.5 sm:p-6 shadow-2xl space-y-3 sm:space-y-4 my-auto overflow-hidden">
       
       <!-- Modal Header -->
-      <div class="flex justify-between items-center border-b border-slate-200 pb-3">
-        <div class="flex items-center gap-2.5">
-          <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-xl shadow-xs">
+      <div class="flex justify-between items-center border-b border-slate-200 pb-2.5 sm:pb-3 flex-shrink-0">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center text-lg sm:text-xl shadow-xs flex-shrink-0">
             📦
           </div>
-          <div>
-            <h3 class="text-base sm:text-lg font-bold text-slate-800">বাল্ক দলিল ডেলিভারি হাব (Bulk Delivery)</h3>
-            <p class="text-xs text-slate-500">একই গ্রহীতার নিকট ফিল্টার করে একাধিক দলিল সহজে নির্বাচন ও ডেলিভারি দিন</p>
+          <div class="min-w-0">
+            <h3 class="text-sm sm:text-lg font-bold text-slate-800 truncate">বাল্ক দলিল ডেলিভারি হাব (Bulk Delivery)</h3>
+            <p class="text-[11px] sm:text-xs text-slate-500 truncate">ফিল্টার করে একাধিক দলিল একসাথে ডেলিভারি দিন</p>
           </div>
         </div>
         <button id="closeBulkDeliveryModal"
-          class="text-slate-400 hover:text-slate-700 text-2xl font-bold w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center transition">
+          class="text-slate-400 hover:text-slate-700 text-2xl font-bold w-9 h-9 rounded-xl hover:bg-slate-100 flex items-center justify-center transition flex-shrink-0 mobile-tap">
           &times;
         </button>
       </div>
 
+      <!-- Mobile 2-Step Tab Switcher (< lg only) -->
+      <div class="grid grid-cols-2 gap-1.5 bg-slate-100 p-1 rounded-xl lg:hidden flex-shrink-0">
+        <button type="button" id="bulkMobileTabSelect"
+          class="py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-xs transition flex items-center justify-center gap-1.5 mobile-tap">
+          <span>📑</span>
+          <span>১. দলিল নির্বাচন</span>
+        </button>
+        <button type="button" id="bulkMobileTabRecipient"
+          class="py-2 px-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5 mobile-tap">
+          <span>👤</span>
+          <span>২. গ্রহীতা ও সাবমিট</span>
+          <span id="bulkMobileSelectedBadge" class="hidden text-[10px] font-mono bg-emerald-600 text-white px-1.5 py-0.2 rounded-full">0</span>
+        </button>
+      </div>
+
       <!-- Main Content: Split Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 overflow-y-auto pr-1 flex-1">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4 overflow-y-auto pr-0.5 flex-1 min-h-0">
         
         <!-- Left Column: Filter & Deeds Selection (7 Cols) -->
-        <div class="lg:col-span-7 flex flex-col space-y-2.5 border border-slate-200 rounded-xl p-3 bg-slate-50/60">
-          <div class="flex items-center justify-between pb-1 border-b border-slate-200">
+        <div id="bulkStepSelectPane" class="lg:col-span-7 flex flex-col space-y-2.5 border border-slate-200 rounded-xl p-2.5 sm:p-3 bg-slate-50/60 min-h-0">
+          <div class="flex items-center justify-between gap-2 pb-1.5 border-b border-slate-200">
             <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-              <span>📑</span> ১. ডেলিভারির দলিল ফিল্টার ও নির্বাচন করুন
+              <span>📑</span> ১. দলিল ফিল্টার ও নির্বাচন
             </span>
-            <span id="bulkDeedsFoundBadge" class="text-[11px] font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-full">
-              ০ টি পাওয়া গেছে
-            </span>
-          </div>
-
-          <!-- Filters Row -->
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">অনুসন্ধান (পলিসি / নাম)</label>
-              <input type="text" id="bulkDeedSearchInput" placeholder="পলিসি নং বা গ্রাহকের নাম..."
-                class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-            </div>
-            <div>
-              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">বিএম / কোঅর্ডিনেটর ফিল্টার</label>
-              <select id="bulkDeedBMFilter"
-                class="w-full px-2 py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-                <option value="">সকল বিএম কোড</option>
-              </select>
+            <div class="flex items-center gap-1.5">
+              <button type="button" id="bulkDeedOnlySelectedBtn"
+                class="text-[11px] font-semibold px-2 py-0.5 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition mobile-tap"
+                title="শুধুমাত্র নির্বাচিত দলিল দেখুন">
+                নির্বাচিত
+              </button>
+              <span id="bulkDeedsFoundBadge" class="text-[11px] font-mono font-bold text-indigo-700 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-full">
+                ০ টি
+              </span>
             </div>
           </div>
 
-          <div class="flex items-center justify-between gap-2 text-xs pt-1">
-            <div class="flex items-center gap-2">
-              <label class="flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer select-none">
-                <input type="checkbox" id="bulkDeedsSelectAll" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
-                <span>সবগুলো সিলেক্ট করুন</span>
-              </label>
+          <!-- Primary Search + Quick Status + Mobile Advanced Toggle -->
+          <div class="flex flex-col sm:flex-row gap-2 text-xs">
+            <div class="relative flex-1">
+              <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs">🔍</span>
+              <input type="text" id="bulkDeedSearchInput" placeholder="পলিসি নং, গ্রাহক, বিএম বা ফাইল..."
+                class="w-full pl-8 pr-2.5 py-2 sm:py-1.5 border border-slate-300 rounded-lg text-xs bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
             </div>
-            <div class="flex items-center gap-1 text-[11px]">
-              <button type="button" id="bulkDeedQuickOfficeBtn" class="px-2 py-0.5 rounded bg-emerald-600 text-white font-bold border border-emerald-600 shadow-2xs">অফিসে রক্ষিত</button>
-              <button type="button" id="bulkDeedQuickAllBtn" class="px-2 py-0.5 rounded bg-white hover:bg-slate-200 border border-slate-200 text-slate-600 font-medium">সব অপূর্ণ</button>
+            <div class="flex items-center justify-between sm:justify-end gap-1.5">
+              <div class="flex items-center gap-1 bg-white p-0.5 rounded-lg border border-slate-200 text-[11px]">
+                <button type="button" id="bulkDeedQuickOfficeBtn" class="px-2.5 py-1 sm:py-0.5 rounded-md bg-emerald-600 text-white font-bold shadow-2xs transition mobile-tap">অফিসে রক্ষিত</button>
+                <button type="button" id="bulkDeedQuickAllBtn" class="px-2.5 py-1 sm:py-0.5 rounded-md text-slate-600 hover:bg-slate-100 font-medium transition mobile-tap">সব অপূর্ণ</button>
+              </div>
+              <button type="button" id="bulkToggleAdvFiltersBtn"
+                class="sm:hidden px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 border border-indigo-200 font-bold text-[11px] flex items-center gap-1 mobile-tap">
+                <span>⚙️ ফিল্টার</span>
+                <span id="bulkAdvFilterCountBadge" class="hidden bg-indigo-600 text-white text-[10px] px-1.5 rounded-full">0</span>
+              </button>
             </div>
+          </div>
+
+          <!-- Advanced Filters Box (Collapsible on mobile, always visible on sm+) -->
+          <div id="bulkAdvFiltersBox" class="hidden sm:block space-y-2 bg-white p-2.5 rounded-xl border border-slate-200/90 text-xs">
+            <!-- Quick Date Presets + Reset -->
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-[10px] font-bold text-slate-500 mr-0.5">দ্রুত তারিখ:</span>
+                <button type="button" data-preset="today" class="bulk-date-preset px-2 py-0.5 rounded-md bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200 text-[11px] font-medium text-slate-700 transition mobile-tap">আজ</button>
+                <button type="button" data-preset="7days" class="bulk-date-preset px-2 py-0.5 rounded-md bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200 text-[11px] font-medium text-slate-700 transition mobile-tap">গত ৭ দিন</button>
+                <button type="button" data-preset="this_month" class="bulk-date-preset px-2 py-0.5 rounded-md bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200 text-[11px] font-medium text-slate-700 transition mobile-tap">এই মাস</button>
+                <button type="button" data-preset="last_month" class="bulk-date-preset px-2 py-0.5 rounded-md bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200 text-[11px] font-medium text-slate-700 transition mobile-tap">গত মাস</button>
+              </div>
+              <button type="button" id="bulkDeedResetAllFiltersBtn"
+                class="text-[11px] font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 px-2 py-0.5 rounded transition mobile-tap">
+                ↺ সব রিসেট
+              </button>
+            </div>
+
+            <!-- Date Range + BM + Forwarding + Sort -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">শুরুর তারিখ (From)</label>
+                <input type="date" id="bulkDeedDateFrom"
+                  class="w-full px-2 py-1.5 border border-slate-300 rounded-lg text-[11px] bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">শেষ তারিখ (To)</label>
+                <input type="date" id="bulkDeedDateTo"
+                  class="w-full px-2 py-1.5 border border-slate-300 rounded-lg text-[11px] bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">বিএম / কোঅর্ডিনেটর</label>
+                <select id="bulkDeedBMFilter"
+                  class="w-full px-2 py-1.5 border border-slate-300 rounded-lg text-[11px] bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                  <option value="">সকল বিএম কোড</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[10px] font-semibold text-slate-500 mb-0.5">ফরওয়ার্ডিং / রেফ</label>
+                <select id="bulkDeedForwardingFilter"
+                  class="w-full px-2 py-1.5 border border-slate-300 rounded-lg text-[11px] bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                  <option value="">সকল ফাইল / রেফ</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div class="flex items-center gap-1.5 flex-1">
+                <label class="text-[10px] font-semibold text-slate-500 whitespace-nowrap">সাজান (Sort):</label>
+                <select id="bulkDeedSortSelect"
+                  class="px-2 py-1 border border-slate-200 rounded-lg text-[11px] bg-slate-50 focus:bg-white focus:ring-2 focus:ring-emerald-500 focus:outline-none font-medium">
+                  <option value="date_desc">তারিখ (নতুন আগে)</option>
+                  <option value="date_asc">তারিখ (পুরাতন আগে)</option>
+                  <option value="policy_asc">পলিসি নং (ক্রম)</option>
+                  <option value="bm_asc">বিএম কোড অনুযায়ী</option>
+                </select>
+              </div>
+              <button type="button" id="bulkDeedDateClearBtn"
+                class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-[10px] transition mobile-tap">
+                তারিখ মুছুন
+              </button>
+            </div>
+          </div>
+
+          <!-- Select All & Clear Row -->
+          <div class="flex items-center justify-between gap-2 text-xs px-1">
+            <label class="flex items-center gap-2 font-semibold text-slate-700 cursor-pointer select-none py-0.5 mobile-tap">
+              <input type="checkbox" id="bulkDeedsSelectAll" class="rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer">
+              <span>ফিল্টারকৃত সব সিলেক্ট করুন</span>
+            </label>
+            <button type="button" id="bulkDeedClearSelectionBtn"
+              class="hidden text-[11px] font-semibold text-rose-600 hover:underline mobile-tap">
+              নির্বাচন বাতিল
+            </button>
           </div>
 
           <!-- Deeds Selection List (Scrollable) -->
-          <div class="border border-slate-200 rounded-xl overflow-y-auto bg-white flex-1 max-h-72 min-h-48 divide-y divide-slate-100">
+          <div class="border border-slate-200 rounded-xl overflow-y-auto bg-white flex-1 max-h-[42vh] sm:max-h-64 min-h-[170px] divide-y divide-slate-100">
             <table class="w-full text-left text-xs text-slate-700">
-              <thead class="bg-slate-100 text-slate-800 font-bold sticky top-0 border-b border-slate-200 z-10">
+              <thead class="bg-slate-100 text-slate-800 font-bold sticky top-0 border-b border-slate-200 z-10 text-[11px]">
                 <tr>
-                  <th class="p-2 w-8 text-center">✓</th>
-                  <th class="p-2">পলিসি নং ও গ্রাহক</th>
-                  <th class="p-2">বিএম কোড ও নাম</th>
+                  <th class="p-2 w-9 text-center">✓</th>
+                  <th class="p-2">পলিসি ও গ্রাহক</th>
+                  <th class="p-2 hidden sm:table-cell">বিএম কোড ও নাম</th>
                   <th class="p-2 text-center">স্ট্যাটাস</th>
                 </tr>
               </thead>
@@ -2335,28 +2423,41 @@
             </table>
           </div>
 
-          <!-- Selection status bar -->
-          <div class="flex items-center justify-between text-xs bg-emerald-50/80 border border-emerald-200 px-3 py-1.5 rounded-lg text-emerald-900 font-medium">
-            <span>নির্বাচিত দলিল:</span>
-            <span id="bulkDeedsSelectedCount" class="font-mono font-bold text-sm bg-emerald-600 text-white px-2 py-0.2 rounded-full">০ টি</span>
+          <!-- Selection status bar + Mobile Next CTA -->
+          <div class="flex items-center justify-between gap-2 text-xs bg-emerald-50/90 border border-emerald-200 px-3 py-2 rounded-xl text-emerald-900 font-medium">
+            <div class="flex items-center gap-2">
+              <span>নির্বাচিত:</span>
+              <span id="bulkDeedsSelectedCount" class="font-mono font-bold text-xs bg-emerald-600 text-white px-2.5 py-0.5 rounded-full">০ টি</span>
+            </div>
+            <button type="button" id="bulkMobileNextBtn"
+              class="lg:hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-xs transition flex items-center gap-1 mobile-tap">
+              <span>গ্রহীতার তথ্য</span>
+              <span>→</span>
+            </button>
           </div>
         </div>
 
         <!-- Right Column: Recipient Info & Submission (5 Cols) -->
-        <div class="lg:col-span-5 flex flex-col justify-between space-y-3 border border-slate-200 rounded-xl p-3 bg-white">
+        <div id="bulkStepRecipientPane" class="hidden lg:flex lg:col-span-5 flex-col justify-between space-y-3 border border-slate-200 rounded-xl p-3 bg-white">
           <div class="space-y-3">
-            <div class="flex items-center justify-between pb-1 border-b border-slate-200">
-              <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
-                <span>👤</span> ২. গ্রহীতার বিবরণ প্রদান করুন
-              </span>
+            <div class="flex items-center justify-between pb-1.5 border-b border-slate-200">
+              <div class="flex items-center gap-2">
+                <button type="button" id="bulkMobileBackBtn"
+                  class="lg:hidden text-xs font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 px-2 py-1 rounded-lg transition mobile-tap">
+                  ← তালিকায় ফিরুন
+                </button>
+                <span class="text-xs font-bold text-slate-700 flex items-center gap-1.5">
+                  <span>👤</span> ২. গ্রহীতার বিবরণ
+                </span>
+              </div>
               <span class="text-[10px] text-amber-600 font-semibold bg-amber-50 border border-amber-200 px-1.5 py-0.5 rounded">আবশ্যক</span>
             </div>
 
             <!-- Smart Auto-Fill Quick Action for Recipient -->
             <div class="space-y-1.5 bg-slate-50 p-2.5 rounded-xl border border-slate-200">
-              <span class="text-[11px] font-bold text-slate-600 block">স্মার্ট সাজেশন (ক্লিক করে অটো-পূরণ করুন):</span>
+              <span class="text-[11px] font-bold text-slate-600 block">স্মার্ট সাজেশন (ট্যাপ করে পূরণ করুন):</span>
               <div id="bulkRecipientSuggestions" class="flex flex-wrap gap-1.5 text-xs">
-                <span class="text-[11px] text-slate-400 italic">বাম পাশ থেকে দলিল নির্বাচন করলে বিএম সাজেশন আসবে</span>
+                <span class="text-[11px] text-slate-400 italic">দলিল নির্বাচন করলে বিএম সাজেশন আসবে</span>
               </div>
             </div>
 
@@ -2366,8 +2467,8 @@
                 গ্রহীতার নাম ও পদবী / পরিচয় <span class="text-rose-500">*</span>
               </label>
               <input type="text" id="bulkRecipientName" placeholder="উদা: মো: রফিকুল ইসলাম (শাখা কোঅর্ডিনেটর)"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
-              <p class="text-[10px] text-slate-400 mt-0.5">যিনি সব দলিল একসাথে গ্রহণ করবেন তার নাম লিখুন বা উপরের বাটনে চাপ দিন</p>
+                class="w-full px-3 py-2.5 sm:py-2 border border-slate-300 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+              <p class="text-[10px] text-slate-400 mt-0.5">যিনি সব দলিল একসাথে গ্রহণ করবেন তার নাম লিখুন</p>
             </div>
 
             <!-- Recipient Mobile -->
@@ -2376,7 +2477,7 @@
                 গ্রহীতার মোবাইল নম্বর (ঐচ্ছিক)
               </label>
               <input type="tel" id="bulkRecipientPhone" placeholder="উদা: ০১৭১২-৩৪৫৬৭৮"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                class="w-full px-3 py-2.5 sm:py-2 border border-slate-300 rounded-xl text-xs font-mono focus:ring-2 focus:ring-emerald-500 focus:outline-none">
             </div>
 
             <!-- Delivery Date -->
@@ -2385,7 +2486,7 @@
                 ডেলিভারির তারিখ <span class="text-rose-500">*</span>
               </label>
               <input type="date" id="bulkDeliveryDateInput"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                class="w-full px-3 py-2.5 sm:py-2 border border-slate-300 rounded-xl text-xs font-semibold focus:ring-2 focus:ring-emerald-500 focus:outline-none">
             </div>
 
             <!-- Notes -->
@@ -2394,19 +2495,19 @@
                 ডেলিভারি নোট / মন্তব্য (ঐচ্ছিক)
               </label>
               <input type="text" id="bulkDeliveryRemarks" placeholder="উদা: অফিসে সরাসরি বুঝিয়ে দেওয়া হলো"
-                class="w-full px-3 py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+                class="w-full px-3 py-2.5 sm:py-2 border border-slate-300 rounded-xl text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
             </div>
           </div>
 
           <!-- Action Buttons -->
           <div class="pt-3 border-t border-slate-200 space-y-2">
             <button type="button" id="confirmBulkDeliverySubmitBtn" disabled
-              class="w-full py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+              class="w-full py-3 sm:py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed mobile-tap">
               <span>✅</span>
               <span id="confirmBulkDeliverySubmitText">ডেলিভারির জন্য দলিল সিলেক্ট করুন</span>
             </button>
             <button type="button" id="cancelBulkDeliveryBtn"
-              class="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition">
+              class="w-full py-2.5 sm:py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs rounded-xl transition mobile-tap">
               বাতিল করুন
             </button>
           </div>
@@ -6918,10 +7019,29 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
 
       const searchInput = document.getElementById('bulkDeedSearchInput');
       const bmFilter = document.getElementById('bulkDeedBMFilter');
+      const forwardingFilter = document.getElementById('bulkDeedForwardingFilter');
+      const sortSelect = document.getElementById('bulkDeedSortSelect');
+      const dateFromInput = document.getElementById('bulkDeedDateFrom');
+      const dateToInput = document.getElementById('bulkDeedDateTo');
+      const dateClearBtn = document.getElementById('bulkDeedDateClearBtn');
+      const resetAllFiltersBtn = document.getElementById('bulkDeedResetAllFiltersBtn');
+      const onlySelectedBtn = document.getElementById('bulkDeedOnlySelectedBtn');
+      const clearSelectionBtn = document.getElementById('bulkDeedClearSelectionBtn');
+      const toggleAdvBtn = document.getElementById('bulkToggleAdvFiltersBtn');
+      const advFiltersBox = document.getElementById('bulkAdvFiltersBox');
+      const advFilterCountBadge = document.getElementById('bulkAdvFilterCountBadge');
       const selectAllCb = document.getElementById('bulkDeedsSelectAll');
       const foundBadge = document.getElementById('bulkDeedsFoundBadge');
       const selectedCountBadge = document.getElementById('bulkDeedsSelectedCount');
       const deedsTableBody = document.getElementById('bulkDeedsListBody');
+
+      const mobileTabSelect = document.getElementById('bulkMobileTabSelect');
+      const mobileTabRecipient = document.getElementById('bulkMobileTabRecipient');
+      const mobileSelectedBadge = document.getElementById('bulkMobileSelectedBadge');
+      const mobileNextBtn = document.getElementById('bulkMobileNextBtn');
+      const mobileBackBtn = document.getElementById('bulkMobileBackBtn');
+      const stepSelectPane = document.getElementById('bulkStepSelectPane');
+      const stepRecipientPane = document.getElementById('bulkStepRecipientPane');
 
       const quickOfficeBtn = document.getElementById('bulkDeedQuickOfficeBtn');
       const quickAllBtn = document.getElementById('bulkDeedQuickAllBtn');
@@ -6936,6 +7056,8 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
       let activeFilteredDeeds = [];
       let selectedDeedIds = new Set();
       let statusFilterMode = 'office'; // 'office' or 'all_undelivered'
+      let onlySelectedMode = false;
+      let activeDatePreset = '';
 
       function getRawPool() {
         if (currentUser && currentUser.role === 'super_admin' && typeof adminDeedsList !== 'undefined' && adminDeedsList && adminDeedsList.length) {
@@ -6957,8 +7079,8 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
           if (d.status === 'Delivered') return;
           const code = String(d.bmCode || d.coordinatorCode || '').trim();
           const name = String(d.bmName || d.coordinatorName || '').trim();
-          if (code) {
-            bmMap.set(code, name || 'কোঅর্ডিনেটর');
+          if (code && code !== 'N/A') {
+            bmMap.set(code, name && name !== 'N/A' ? name : 'কোঅর্ডিনেটর');
           }
         });
         const sortedBMs = Array.from(bmMap.entries()).sort((a, b) => a[0].localeCompare(b[0]));
@@ -6969,6 +7091,103 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
         bmFilter.innerHTML = html;
         if (bmMap.has(currentVal)) {
           bmFilter.value = currentVal;
+        }
+      }
+
+      function populateForwardingFilter() {
+        if (!forwardingFilter) return;
+        const currentVal = forwardingFilter.value;
+        const pool = getRawPool();
+        const fileCounts = new Map();
+        pool.forEach(d => {
+          if (d.status === 'Delivered') return;
+          const key = String(d.forwardingFile || d.refNo || '').trim();
+          if (key && key !== 'N/A') {
+            fileCounts.set(key, (fileCounts.get(key) || 0) + 1);
+          }
+        });
+        const sorted = Array.from(fileCounts.keys()).sort((a, b) => a.localeCompare(b));
+        let html = `<option value="">সকল ফাইল / রেফ (${sorted.length})</option>`;
+        sorted.forEach(key => {
+          html += `<option value="${key}">${key} (${fileCounts.get(key)})</option>`;
+        });
+        forwardingFilter.innerHTML = html;
+        if (fileCounts.has(currentVal)) {
+          forwardingFilter.value = currentVal;
+        }
+      }
+
+      function switchMobileStep(step) {
+        if (!stepSelectPane || !stepRecipientPane) return;
+        if (step === 'recipient') {
+          stepSelectPane.classList.add('hidden', 'lg:flex');
+          stepRecipientPane.classList.remove('hidden');
+          stepRecipientPane.classList.add('flex');
+          if (mobileTabSelect) mobileTabSelect.className = "py-2 px-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5 mobile-tap";
+          if (mobileTabRecipient) mobileTabRecipient.className = "py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-xs transition flex items-center justify-center gap-1.5 mobile-tap";
+        } else {
+          stepSelectPane.classList.remove('hidden');
+          stepRecipientPane.classList.add('hidden', 'lg:flex');
+          stepRecipientPane.classList.remove('flex');
+          if (mobileTabSelect) mobileTabSelect.className = "py-2 px-2.5 rounded-lg text-xs font-bold bg-white text-emerald-700 shadow-xs transition flex items-center justify-center gap-1.5 mobile-tap";
+          if (mobileTabRecipient) mobileTabRecipient.className = "py-2 px-2.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-800 transition flex items-center justify-center gap-1.5 mobile-tap";
+        }
+      }
+
+      function toLocalYMD(dt) {
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const day = String(dt.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function applyDatePreset(preset) {
+        const now = new Date();
+        let from = '';
+        let to = toLocalYMD(now);
+        if (preset === 'today') {
+          from = to;
+        } else if (preset === '7days') {
+          const d = new Date(now);
+          d.setDate(d.getDate() - 6);
+          from = toLocalYMD(d);
+        } else if (preset === 'this_month') {
+          from = toLocalYMD(new Date(now.getFullYear(), now.getMonth(), 1));
+        } else if (preset === 'last_month') {
+          from = toLocalYMD(new Date(now.getFullYear(), now.getMonth() - 1, 1));
+          to = toLocalYMD(new Date(now.getFullYear(), now.getMonth(), 0));
+        }
+        if (dateFromInput) dateFromInput.value = from;
+        if (dateToInput) dateToInput.value = to;
+        activeDatePreset = preset;
+        updatePresetStyles();
+        applyFilters();
+      }
+
+      function updatePresetStyles() {
+        document.querySelectorAll('.bulk-date-preset').forEach(btn => {
+          const p = btn.dataset.preset;
+          if (p === activeDatePreset) {
+            btn.className = "bulk-date-preset px-2 py-0.5 rounded-md bg-emerald-600 text-white border border-emerald-600 text-[11px] font-bold transition mobile-tap";
+          } else {
+            btn.className = "bulk-date-preset px-2 py-0.5 rounded-md bg-slate-100 hover:bg-emerald-50 hover:text-emerald-700 border border-slate-200 text-[11px] font-medium text-slate-700 transition mobile-tap";
+          }
+        });
+      }
+
+      function updateAdvFilterBadge() {
+        let count = 0;
+        if (dateFromInput?.value) count++;
+        if (dateToInput?.value) count++;
+        if (bmFilter?.value) count++;
+        if (forwardingFilter?.value) count++;
+        if (advFilterCountBadge) {
+          if (count > 0) {
+            advFilterCountBadge.classList.remove('hidden');
+            advFilterCountBadge.textContent = count;
+          } else {
+            advFilterCountBadge.classList.add('hidden');
+          }
         }
       }
 
@@ -7046,6 +7265,18 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
         if (selectedCountBadge) {
           selectedCountBadge.textContent = `${count} টি`;
         }
+        if (clearSelectionBtn) {
+          if (count > 0) clearSelectionBtn.classList.remove('hidden');
+          else clearSelectionBtn.classList.add('hidden');
+        }
+        if (mobileSelectedBadge) {
+          if (count > 0) {
+            mobileSelectedBadge.classList.remove('hidden');
+            mobileSelectedBadge.textContent = count;
+          } else {
+            mobileSelectedBadge.classList.add('hidden');
+          }
+        }
 
         if (count > 0 && recipient.length > 0) {
           submitBtn.disabled = false;
@@ -7058,6 +7289,23 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
               : 'গ্রহীতার নাম লিখুন';
           }
         }
+      }
+
+      function normalizeDeedDate(d) {
+        const raw = d.incomingDate || d.forwardingDate || '';
+        if (typeof raw === 'string' && raw.trim()) {
+          const s = raw.trim();
+          if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+          const m = s.match(/^(\d{1,2})[\/\-](\d{1,2})[\/\-](\d{4})$/);
+          if (m) return `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+        }
+        if (d.createdAt) {
+          try {
+            const dt = typeof d.createdAt.toDate === 'function' ? d.createdAt.toDate() : new Date(d.createdAt);
+            if (!isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+          } catch (_) {}
+        }
+        return '';
       }
 
       function renderDeedsList() {
@@ -7078,7 +7326,7 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
           return;
         }
 
-        if (foundBadge) foundBadge.textContent = `${activeFilteredDeeds.length} টি পাওয়া গেছে`;
+        if (foundBadge) foundBadge.textContent = `${activeFilteredDeeds.length} টি`;
 
         // Check if all filtered deeds are selected
         const allFilteredSelected = activeFilteredDeeds.length > 0 && activeFilteredDeeds.every(d => selectedDeedIds.has(d.id));
@@ -7086,6 +7334,8 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
 
         deedsTableBody.innerHTML = activeFilteredDeeds.map(d => {
           const isChecked = selectedDeedIds.has(d.id);
+          const deedDate = normalizeDeedDate(d);
+          const bmLabel = [d.bmCode, d.bmName].filter(x => x && x !== 'N/A').join(' · ');
           const statusBg = d.status === 'Received at Office'
             ? 'bg-blue-50 text-blue-700 border-blue-200'
             : d.status === 'Pending'
@@ -7094,18 +7344,22 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
 
           return `
             <tr class="hover:bg-emerald-50/50 cursor-pointer transition ${isChecked ? 'bg-emerald-50/70 font-medium' : ''}" data-row-id="${d.id}">
-              <td class="p-2 text-center">
+              <td class="p-2.5 sm:p-2 text-center">
                 <input type="checkbox" class="bulk-deed-cb rounded border-slate-300 text-emerald-600 focus:ring-emerald-500 w-4 h-4 cursor-pointer" data-id="${d.id}" ${isChecked ? 'checked' : ''}>
               </td>
-              <td class="p-2">
+              <td class="p-2.5 sm:p-2">
                 <div class="font-mono font-bold text-indigo-700 text-xs">${d.policyNo || '—'}</div>
-                <div class="text-slate-800 text-[11px] truncate max-w-[160px]">${d.policyHolderName || 'N/A'}</div>
+                <div class="text-slate-800 text-[11px] truncate max-w-[180px] sm:max-w-[160px]">${d.policyHolderName || 'N/A'}</div>
+                <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] text-slate-400 mt-0.5">
+                  ${deedDate ? `<span class="font-mono">📅 ${deedDate}</span>` : ''}
+                  ${bmLabel ? `<span class="sm:hidden truncate max-w-[140px]">👤 ${bmLabel}</span>` : ''}
+                </div>
               </td>
-              <td class="p-2">
+              <td class="p-2 hidden sm:table-cell">
                 <div class="text-slate-800 text-[11px] font-medium truncate max-w-[140px]">${d.bmName || '—'}</div>
                 <span class="text-slate-400 font-mono text-[10px]">${d.bmCode || ''}</span>
               </td>
-              <td class="p-2 text-center whitespace-nowrap">
+              <td class="p-2.5 sm:p-2 text-center whitespace-nowrap">
                 <span class="text-[10px] px-2 py-0.5 rounded-full font-bold border ${statusBg}">
                   ${d.status === 'Received at Office' ? 'অফিসে রক্ষিত' : (d.status || 'Pending')}
                 </span>
@@ -7150,6 +7404,12 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
       function applyFilters() {
         const q = (searchInput?.value || '').trim().toLowerCase();
         const selectedBM = bmFilter?.value || '';
+        const selectedForwarding = forwardingFilter?.value || '';
+        const fromDate = (dateFromInput?.value || '').trim();
+        const toDate = (dateToInput?.value || '').trim();
+        const sortBy = sortSelect?.value || 'date_desc';
+
+        updateAdvFilterBadge();
 
         activeFilteredDeeds = currentPool.filter(d => {
           // Status filter
@@ -7159,23 +7419,56 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
             if (d.status === 'Delivered') return false;
           }
 
+          // Only selected filter
+          if (onlySelectedMode && !selectedDeedIds.has(d.id)) {
+            return false;
+          }
+
+          // Date range filter
+          if (fromDate || toDate) {
+            const deedDate = normalizeDeedDate(d);
+            if (!deedDate) return false;
+            if (fromDate && deedDate < fromDate) return false;
+            if (toDate && deedDate > toDate) return false;
+          }
+
           // BM filter
           if (selectedBM) {
             const code = String(d.bmCode || d.coordinatorCode || '').trim();
             if (code !== selectedBM) return false;
           }
 
+          // Forwarding file / Ref filter
+          if (selectedForwarding) {
+            const key = String(d.forwardingFile || d.refNo || '').trim();
+            if (key !== selectedForwarding) return false;
+          }
+
           // Search query
           if (q) {
             const pNo = String(d.policyNo || '').toLowerCase();
             const pRef = String(d.refNo || '').toLowerCase();
+            const pFile = String(d.forwardingFile || '').toLowerCase();
             const pName = String(d.policyHolderName || d.name || '').toLowerCase();
             const bmN = String(d.bmName || '').toLowerCase();
             const bmC = String(d.bmCode || '').toLowerCase();
-            if (!pNo.includes(q) && !pRef.includes(q) && !pName.includes(q) && !bmN.includes(q) && !bmC.includes(q)) return false;
+            if (!pNo.includes(q) && !pRef.includes(q) && !pFile.includes(q) && !pName.includes(q) && !bmN.includes(q) && !bmC.includes(q)) return false;
           }
 
           return true;
+        });
+
+        activeFilteredDeeds.sort((a, b) => {
+          if (sortBy === 'date_asc') {
+            return (normalizeDeedDate(a) || '9999-99-99').localeCompare(normalizeDeedDate(b) || '9999-99-99');
+          }
+          if (sortBy === 'policy_asc') {
+            return String(a.policyNo || '').localeCompare(String(b.policyNo || ''), undefined, { numeric: true });
+          }
+          if (sortBy === 'bm_asc') {
+            return String(a.bmCode || '').localeCompare(String(b.bmCode || ''));
+          }
+          return (normalizeDeedDate(b) || '').localeCompare(normalizeDeedDate(a) || '');
         });
 
         renderDeedsList();
@@ -7184,6 +7477,7 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
       function openModal(preselectedIds = null) {
         currentPool = getRawPool();
         populateBMFilter();
+        populateForwardingFilter();
 
         if (preselectedIds && preselectedIds.length) {
           selectedDeedIds = new Set(preselectedIds);
@@ -7198,23 +7492,35 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
           }
         }
 
+        onlySelectedMode = false;
+        if (onlySelectedBtn) {
+          onlySelectedBtn.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition mobile-tap";
+        }
+
         if (quickOfficeBtn && quickAllBtn) {
           if (statusFilterMode === 'office') {
-            quickOfficeBtn.className = "px-2 py-0.5 rounded bg-emerald-600 text-white font-bold border border-emerald-600 shadow-2xs";
-            quickAllBtn.className = "px-2 py-0.5 rounded bg-white hover:bg-slate-200 border border-slate-200 text-slate-600 font-medium";
+            quickOfficeBtn.className = "px-2.5 py-1 sm:py-0.5 rounded-md bg-emerald-600 text-white font-bold shadow-2xs transition mobile-tap";
+            quickAllBtn.className = "px-2.5 py-1 sm:py-0.5 rounded-md text-slate-600 hover:bg-slate-100 font-medium transition mobile-tap";
           } else {
-            quickOfficeBtn.className = "px-2 py-0.5 rounded bg-white hover:bg-slate-200 border border-slate-200 text-slate-600 font-medium";
-            quickAllBtn.className = "px-2 py-0.5 rounded bg-emerald-600 text-white font-bold border border-emerald-600 shadow-2xs";
+            quickOfficeBtn.className = "px-2.5 py-1 sm:py-0.5 rounded-md text-slate-600 hover:bg-slate-100 font-medium transition mobile-tap";
+            quickAllBtn.className = "px-2.5 py-1 sm:py-0.5 rounded-md bg-emerald-600 text-white font-bold shadow-2xs transition mobile-tap";
           }
         }
 
         if (searchInput) searchInput.value = '';
         if (bmFilter) bmFilter.value = '';
+        if (forwardingFilter) forwardingFilter.value = '';
+        if (sortSelect) sortSelect.value = 'date_desc';
+        if (dateFromInput) dateFromInput.value = '';
+        if (dateToInput) dateToInput.value = '';
+        activeDatePreset = '';
+        updatePresetStyles();
         if (recipientNameInput) recipientNameInput.value = '';
         if (recipientPhoneInput) recipientPhoneInput.value = '';
         if (deliveryRemarksInput) deliveryRemarksInput.value = '';
         if (deliveryDateInput) deliveryDateInput.value = new Date().toISOString().split('T')[0];
 
+        switchMobileStep('select');
         applyFilters();
         updateSmartSuggestions();
         updateSubmitButtonState();
@@ -7238,6 +7544,92 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
       }
 
       if (searchInput) searchInput.oninput = applyFilters;
+      if (forwardingFilter) forwardingFilter.onchange = applyFilters;
+      if (sortSelect) sortSelect.onchange = applyFilters;
+      if (dateFromInput) {
+        dateFromInput.onchange = () => {
+          activeDatePreset = '';
+          updatePresetStyles();
+          applyFilters();
+        };
+      }
+      if (dateToInput) {
+        dateToInput.onchange = () => {
+          activeDatePreset = '';
+          updatePresetStyles();
+          applyFilters();
+        };
+      }
+      document.querySelectorAll('.bulk-date-preset').forEach(btn => {
+        btn.onclick = () => {
+          const preset = btn.dataset.preset;
+          if (activeDatePreset === preset) {
+            if (dateFromInput) dateFromInput.value = '';
+            if (dateToInput) dateToInput.value = '';
+            activeDatePreset = '';
+            updatePresetStyles();
+            applyFilters();
+          } else {
+            applyDatePreset(preset);
+          }
+        };
+      });
+      if (dateClearBtn) {
+        dateClearBtn.onclick = () => {
+          if (dateFromInput) dateFromInput.value = '';
+          if (dateToInput) dateToInput.value = '';
+          activeDatePreset = '';
+          updatePresetStyles();
+          applyFilters();
+        };
+      }
+      if (resetAllFiltersBtn) {
+        resetAllFiltersBtn.onclick = () => {
+          if (searchInput) searchInput.value = '';
+          if (bmFilter) bmFilter.value = '';
+          if (forwardingFilter) forwardingFilter.value = '';
+          if (sortSelect) sortSelect.value = 'date_desc';
+          if (dateFromInput) dateFromInput.value = '';
+          if (dateToInput) dateToInput.value = '';
+          activeDatePreset = '';
+          onlySelectedMode = false;
+          if (onlySelectedBtn) {
+            onlySelectedBtn.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition mobile-tap";
+          }
+          updatePresetStyles();
+          applyFilters();
+        };
+      }
+      if (onlySelectedBtn) {
+        onlySelectedBtn.onclick = () => {
+          onlySelectedMode = !onlySelectedMode;
+          onlySelectedBtn.className = onlySelectedMode
+            ? "text-[11px] font-bold px-2 py-0.5 rounded-full border border-emerald-600 bg-emerald-600 text-white transition mobile-tap"
+            : "text-[11px] font-semibold px-2 py-0.5 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition mobile-tap";
+          applyFilters();
+        };
+      }
+      if (clearSelectionBtn) {
+        clearSelectionBtn.onclick = () => {
+          selectedDeedIds.clear();
+          onlySelectedMode = false;
+          if (onlySelectedBtn) {
+            onlySelectedBtn.className = "text-[11px] font-semibold px-2 py-0.5 rounded-full border border-slate-300 bg-white text-slate-600 hover:bg-slate-100 transition mobile-tap";
+          }
+          applyFilters();
+          updateSmartSuggestions();
+          updateSubmitButtonState();
+        };
+      }
+      if (toggleAdvBtn && advFiltersBox) {
+        toggleAdvBtn.onclick = () => {
+          advFiltersBox.classList.toggle('hidden');
+        };
+      }
+      if (mobileTabSelect) mobileTabSelect.onclick = () => switchMobileStep('select');
+      if (mobileTabRecipient) mobileTabRecipient.onclick = () => switchMobileStep('recipient');
+      if (mobileNextBtn) mobileNextBtn.onclick = () => switchMobileStep('recipient');
+      if (mobileBackBtn) mobileBackBtn.onclick = () => switchMobileStep('select');
       if (bmFilter) {
         bmFilter.onchange = () => {
           applyFilters();
@@ -7258,8 +7650,8 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
       if (quickOfficeBtn) {
         quickOfficeBtn.onclick = () => {
           statusFilterMode = 'office';
-          quickOfficeBtn.className = "px-2 py-0.5 rounded bg-emerald-600 text-white font-bold border border-emerald-600 shadow-2xs";
-          quickAllBtn.className = "px-2 py-0.5 rounded bg-white hover:bg-slate-200 border border-slate-200 text-slate-600 font-medium";
+          quickOfficeBtn.className = "px-2.5 py-1 sm:py-0.5 rounded-md bg-emerald-600 text-white font-bold shadow-2xs transition mobile-tap";
+          quickAllBtn.className = "px-2.5 py-1 sm:py-0.5 rounded-md text-slate-600 hover:bg-slate-100 font-medium transition mobile-tap";
           applyFilters();
         };
       }
@@ -7267,8 +7659,8 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
       if (quickAllBtn) {
         quickAllBtn.onclick = () => {
           statusFilterMode = 'all_undelivered';
-          quickOfficeBtn.className = "px-2 py-0.5 rounded bg-white hover:bg-slate-200 border border-slate-200 text-slate-600 font-medium";
-          quickAllBtn.className = "px-2 py-0.5 rounded bg-emerald-600 text-white font-bold border border-emerald-600 shadow-2xs";
+          quickOfficeBtn.className = "px-2.5 py-1 sm:py-0.5 rounded-md text-slate-600 hover:bg-slate-100 font-medium transition mobile-tap";
+          quickAllBtn.className = "px-2.5 py-1 sm:py-0.5 rounded-md bg-emerald-600 text-white font-bold shadow-2xs transition mobile-tap";
           applyFilters();
         };
       }
@@ -7318,22 +7710,26 @@ Ensure all text is clean and properly formatted. Do not include markdown or back
           if (submitText) submitText.textContent = "ডেলিভারি আপডেট হচ্ছে...";
 
           try {
-            const batch = writeBatch(db);
-            ids.forEach(id => {
-              const payload = {
-                status: 'Delivered',
-                deliveredTo: recipient,
-                deliveryDate: deliveryDate,
-                deliveredByUid: currentUser?.uid || '',
-                deliveredByEmail: currentUser?.email || ''
-              };
-              if (phone) payload.deliveredPhone = phone;
-              if (remarks) payload.deliveryRemarks = remarks;
+            const chunkSize = 400;
+            for (let i = 0; i < ids.length; i += chunkSize) {
+              const chunk = ids.slice(i, i + chunkSize);
+              const batch = writeBatch(db);
+              chunk.forEach(id => {
+                const payload = {
+                  status: 'Delivered',
+                  deliveredTo: recipient,
+                  deliveryDate: deliveryDate,
+                  deliveredByUid: currentUser?.uid || '',
+                  deliveredByEmail: currentUser?.email || ''
+                };
+                if (phone) payload.deliveredPhone = phone;
+                if (remarks) payload.deliveryRemarks = remarks;
 
-              batch.update(doc(db, 'deeds', id), payload);
-            });
+                batch.update(doc(db, 'deeds', id), payload);
+              });
 
-            await batch.commit();
+              await batch.commit();
+            }
 
             showToast(`${ids.length}টি দলিল সফলভাবে ডেলিভারি সম্পন্ন হয়েছে!`, "success");
             window.logSystemActivity('STATUS', `বাল্ক ডেলিভারি সম্পন্ন: ${ids.length}টি দলিল (গ্রহীতা: ${recipient}, তারিখ: ${deliveryDate})`, 'BulkDelivery');
