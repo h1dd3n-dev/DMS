@@ -1,5 +1,5 @@
 // sw.js - Service Worker for Deed Management System (PWA)
-const CACHE_NAME = 'dms-pwa-cache-v6';
+const CACHE_NAME = 'dms-pwa-cache-v7';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
